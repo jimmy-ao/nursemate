@@ -1,6 +1,6 @@
 # NurseMate features and data model
 
-Status: agreed scope (2026-12-20). Nothing is built yet. Open questions are listed at the end.
+Status: agreed scope (2026-12-20). Built so far: demo sign-in, viewing nurses and groups, and the audit log. Open questions are listed at the end.
 
 NurseMate is for **self-employed (independent) nurses who give care at patients' homes**, working alone or as a group of nurses sharing patients.
 

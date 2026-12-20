@@ -17,6 +17,7 @@ from diagrams.aws.security import ACM, WAF, Cognito, Guardduty, KMS, SecretsMana
 from diagrams.aws.storage import S3
 from diagrams.generic.device import Mobile
 from diagrams.onprem.client import Users
+from diagrams.onprem.iac import Terraform
 
 graph_attr = {"fontsize": "20", "pad": "0.5", "splines": "spline"}
 
@@ -32,12 +33,14 @@ with Diagram(
     psc = Users("Pro Santé Connect\n(e-CPS, ANS)")
     web_users = Users("Web users\n(support, privacy, admin)")
 
+    terraform = Terraform("Terraform\n(creates every AWS resource)")
+
     with Cluster("AWS eu-west-3 (Paris), HDS v2 certified: all health data stays here, backups in EEA only"):
         dns = Route53("Route 53")
         cert = ACM("ACM\n(TLS certificates)")
 
         with Cluster("Edge"):
-            waf = WAF("AWS WAF")
+            waf = WAF("AWS WAF\n(website)")
             cdn = CloudFront("CloudFront")
 
         site = S3("S3\nReact + Vite static build\n(private, OAC)")
@@ -46,6 +49,7 @@ with Diagram(
 
         with Cluster("VPC"):
             with Cluster("Public subnets"):
+                api_waf = WAF("AWS WAF\n(API)")
                 alb = ALB("Application\nLoad Balancer")
             with Cluster("Private subnets (Multi-AZ)"):
                 api = Fargate("Rust API\n(Axum) on ECS Fargate\n(proposed hosting)")
@@ -58,13 +62,16 @@ with Diagram(
             logs = Cloudwatch("CloudWatch\nlogs, metrics, alarms")
             trail = Cloudtrail("CloudTrail")
             gd = Guardduty("GuardDuty")
+            state = S3("S3 Terraform state\n(private, KMS, versioned)")
 
     web_users >> Edge(label="HTTPS") >> dns
     nurses >> Edge(label="HTTPS") >> dns
     dns >> waf >> cdn
     cert - Edge(style="dotted") - cdn
     cdn >> Edge(label="static site") >> site
-    cdn >> Edge(label="/api") >> alb
+    # CloudFront must never carry health data, so the API has its own entry point.
+    dns >> Edge(label="API") >> api_waf >> alb
+    cert - Edge(style="dotted") - alb
     nurses >> Edge(label="sign in", style="dashed") >> auth
     auth >> Edge(label="OIDC", style="dashed") >> psc
     alb >> api >> Edge(label="SQLx, TLS") >> db
@@ -73,3 +80,4 @@ with Diagram(
     ecr >> Edge(style="dashed") >> api
     nurses >> Edge(label="prescription photo\n(pre-signed URL)", color="darkgreen") >> rx
     api >> Edge(label="issues pre-signed URLs", style="dashed", color="darkgreen") >> rx
+    terraform >> Edge(label="state, TLS", style="dashed") >> state
