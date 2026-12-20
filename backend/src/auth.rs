@@ -6,7 +6,10 @@
 
 use argon2::{
     Argon2, PasswordHash, PasswordHasher, PasswordVerifier,
-    password_hash::{SaltString, rand_core::OsRng},
+    password_hash::{
+        SaltString,
+        rand_core::{OsRng, RngCore},
+    },
 };
 use async_trait::async_trait;
 use axum::{
@@ -14,11 +17,10 @@ use axum::{
     http::{header, request::Parts},
 };
 use base64::{Engine, prelude::BASE64_URL_SAFE_NO_PAD};
-use chrono::{DateTime, Duration, Utc};
-use rand::RngCore;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use sqlx::{PgConnection, PgPool};
+use time::{Duration, OffsetDateTime};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -136,9 +138,9 @@ fn verify_password(password: &str, hash: &str) -> bool {
 pub async fn start_session(
     connection: &mut PgConnection,
     nurse_id: Uuid,
-) -> Result<(String, DateTime<Utc>), ApiError> {
+) -> Result<(String, OffsetDateTime), ApiError> {
     let token = new_token();
-    let expires_at = Utc::now() + Duration::hours(SESSION_HOURS);
+    let expires_at = OffsetDateTime::now_utc() + Duration::hours(SESSION_HOURS);
     sqlx::query("INSERT INTO sessions (token_sha256, nurse_id, expires_at) VALUES ($1, $2, $3)")
         .bind(sha256(&token))
         .bind(nurse_id)
@@ -212,7 +214,7 @@ impl FromRequestParts<AppState> for CurrentNurse {
 
 fn new_token() -> String {
     let mut bytes = [0_u8; 32];
-    rand::rngs::OsRng.fill_bytes(&mut bytes);
+    OsRng.fill_bytes(&mut bytes);
     BASE64_URL_SAFE_NO_PAD.encode(bytes)
 }
 
