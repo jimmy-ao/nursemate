@@ -1,11 +1,13 @@
 pub mod groups;
 pub mod health;
+pub mod health_records;
 pub mod nurses;
+pub mod patients;
 pub mod session;
 
 use axum::{
     Router,
-    routing::{get, post},
+    routing::{get, post, put},
 };
 
 use crate::AppState;
@@ -22,4 +24,24 @@ pub fn router() -> Router<AppState> {
         .route("/v1/nurses", get(nurses::list))
         .route("/v1/nurses/{id}", get(nurses::show))
         .route("/v1/groups", get(groups::list))
+        .route("/v1/patients", get(patients::list).post(patients::create))
+        .route(
+            "/v1/patients/{id}",
+            get(patients::show).put(patients::update),
+        )
+        .route("/v1/patients/{id}/archive", post(patients::archive))
+        .route("/v1/patients/{id}/restore", post(patients::restore))
+        .route("/v1/patients/{id}/health", get(health_records::show))
+        .route(
+            "/v1/patients/{id}/health/contacts",
+            put(health_records::update_contacts),
+        )
+        .route(
+            "/v1/patients/{id}/health/items",
+            post(health_records::add_item),
+        )
+        .route(
+            "/v1/patients/{id}/health/items/{item_id}",
+            put(health_records::update_item).delete(health_records::remove_item),
+        )
 }

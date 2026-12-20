@@ -7,6 +7,8 @@ struct NurseMateApp: App {
         tokens: KeychainTokenStore()
     )
 
+    private let privacyCover = PrivacyCover()
+
     var body: some Scene {
         WindowGroup {
             RootView()

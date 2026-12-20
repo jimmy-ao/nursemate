@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Loads a value, then shows it, or an error with a way to try again.
 struct RemoteContent<Value: Sendable, Content: View>: View {
+    /// Loads again when this changes.
+    var id: AnyHashable = 0
     let load: () async throws -> Value
     @ViewBuilder let content: (Value) -> Content
 
@@ -26,7 +28,7 @@ struct RemoteContent<Value: Sendable, Content: View>: View {
                 ProgressView()
             }
         }
-        .task { await reload() }
+        .task(id: id) { await reload() }
         .refreshable { await reload() }
     }
 
@@ -37,6 +39,8 @@ struct RemoteContent<Value: Sendable, Content: View>: View {
         } catch is CancellationError {
         } catch let error as URLError where error.code == .cancelled {
         } catch {
+            // Never leave out-of-date care information on screen as if it were current.
+            value = nil
             errorMessage = (error as? APIError ?? .unexpected).localizedDescription
         }
     }

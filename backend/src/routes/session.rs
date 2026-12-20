@@ -5,7 +5,7 @@ use utoipa::ToSchema;
 
 use crate::{
     AppState,
-    audit::{self, Action, Entity},
+    audit::{self, Action, Target},
     auth::{self, Credentials, CurrentNurse},
     error::{ApiError, ErrorBody},
     extract::ApiJson,
@@ -40,8 +40,7 @@ pub async fn sign_in(
         &mut transaction,
         &nurse,
         Action::SignIn,
-        Entity::Nurse,
-        nurse_id,
+        Target::Nurse(nurse_id),
     )
     .await?;
     transaction.commit().await?;
@@ -61,8 +60,7 @@ pub async fn sign_out(
         &mut transaction,
         &nurse,
         Action::SignOut,
-        Entity::Nurse,
-        nurse.id,
+        Target::Nurse(nurse.id),
     )
     .await?;
     transaction.commit().await?;

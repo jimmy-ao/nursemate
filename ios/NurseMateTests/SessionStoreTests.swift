@@ -33,7 +33,7 @@ final class SessionStoreTests: XCTestCase {
         XCTAssertEqual(tokens.token, "abc")
 
         await transport.respond(200, nurses)
-        let team = try await store.nurses()
+        let team = try await store.call { try await $0.nurses(token: $1) }
         XCTAssertEqual(team.first?.firstName, "Camille")
         XCTAssertEqual(team.first?.location.lines, ["00000 Ville-Démo", "France"])
         let request = await transport.requests.last
@@ -54,14 +54,14 @@ final class SessionStoreTests: XCTestCase {
         let tokens = MemoryTokenStore("old")
         let store = try makeStore(StubTransport(401, #"{"code":"unauthorized","message":""}"#), tokens)
         XCTAssertTrue(store.isSignedIn)
-        await assertThrows(.unauthorized) { _ = try await store.me() }
+        await assertThrows(.unauthorized) { _ = try await store.call { try await $0.me(token: $1) } }
         XCTAssertFalse(store.isSignedIn)
         XCTAssertNil(tokens.token)
     }
 
     func testBeingOfflineKeepsTheSession() async throws {
         let store = try makeStore(StubTransport(failure: .notConnectedToInternet), MemoryTokenStore("abc"))
-        await assertThrows(.unreachable) { _ = try await store.me() }
+        await assertThrows(.unreachable) { _ = try await store.call { try await $0.me(token: $1) } }
         XCTAssertTrue(store.isSignedIn)
     }
 

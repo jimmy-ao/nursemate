@@ -8,6 +8,7 @@ pub mod extract;
 pub mod openapi;
 pub mod request_log;
 pub mod routes;
+mod validate;
 
 use std::{sync::Arc, time::Duration};
 

@@ -6,6 +6,9 @@ struct RootView: View {
     var body: some View {
         if session.isSignedIn {
             TabView {
+                Tab("Patients", systemImage: "person.text.rectangle") {
+                    PatientsView()
+                }
                 Tab("Team", systemImage: "person.2") {
                     TeamView()
                 }
