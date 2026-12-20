@@ -14,11 +14,11 @@ use axum::{
     http::{header, request::Parts},
 };
 use base64::{Engine, prelude::BASE64_URL_SAFE_NO_PAD};
-use chrono::{DateTime, Duration, Utc};
 use rand::RngCore;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use sqlx::{PgConnection, PgPool};
+use time::{Duration, OffsetDateTime};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -136,9 +136,9 @@ fn verify_password(password: &str, hash: &str) -> bool {
 pub async fn start_session(
     connection: &mut PgConnection,
     nurse_id: Uuid,
-) -> Result<(String, DateTime<Utc>), ApiError> {
+) -> Result<(String, OffsetDateTime), ApiError> {
     let token = new_token();
-    let expires_at = Utc::now() + Duration::hours(SESSION_HOURS);
+    let expires_at = OffsetDateTime::now_utc() + Duration::hours(SESSION_HOURS);
     sqlx::query("INSERT INTO sessions (token_sha256, nurse_id, expires_at) VALUES ($1, $2, $3)")
         .bind(sha256(&token))
         .bind(nurse_id)

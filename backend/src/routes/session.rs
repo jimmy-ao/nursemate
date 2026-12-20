@@ -1,6 +1,6 @@
 use axum::{Extension, Json, extract::State, http::StatusCode};
-use chrono::{DateTime, Utc};
 use serde::Serialize;
+use time::OffsetDateTime;
 use utoipa::ToSchema;
 
 use crate::{
@@ -16,7 +16,8 @@ use crate::{
 pub struct Session {
     /// Send as `Authorization: Bearer <token>`.
     pub token: String,
-    pub expires_at: DateTime<Utc>,
+    #[serde(with = "time::serde::rfc3339")]
+    pub expires_at: OffsetDateTime,
 }
 
 /// Sign in and start a session.
