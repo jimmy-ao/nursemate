@@ -1,0 +1,517 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		14B331A2AFD29671EC8BF806 /* NurseMateApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B673499FCC1E6C79A8DAF759 /* NurseMateApp.swift */; };
+		300C0B67489C21601C3BE70F /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA9361EB5CA7224B4C0C0D3 /* SignInView.swift */; };
+		30ABAC41749E73DCF9D0C4E7 /* TeamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4B8E3B0482D859DEF97F9A9 /* TeamView.swift */; };
+		3E9A8F63B3FB18AB0522ABC4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D566F1B5DE16A46C661F5D81 /* Assets.xcassets */; };
+		51F8A3848E7CCAD6471A1168 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E8E53D30219076E2EE679C8 /* SessionStore.swift */; };
+		57A35FA142A94A0F83653DA6 /* StubTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC055F3E6F00FF67ABAD686B /* StubTransport.swift */; };
+		8841C70DE009B374B3B01893 /* NewSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 749764EA56F2F05A18F93473 /* NewSession.swift */; };
+		88C1C7579F94154F08753015 /* SessionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96233A93447307268F405506 /* SessionStoreTests.swift */; };
+		A44EC142F643868AF5EDD609 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 30060BAF32E8C22FC50083A6 /* Localizable.xcstrings */; };
+		A652BA02B5FA727B7ABFC8B8 /* TokenStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D3249FDC255A992733789F /* TokenStore.swift */; };
+		ABF07BD858307CE742A566BA /* RemoteContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E545B424FF8E7751F2CA4C /* RemoteContent.swift */; };
+		C505EC5D8CDD82A87A650CC7 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BC61544CF2C0BAA8345BEA3 /* RootView.swift */; };
+		C5B12ACFA3858E6F14F3808F /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 166C2CED1BB0663C1C0DA44C /* ProfileView.swift */; };
+		D0A900C5E36999465AD96316 /* NurseDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6664245CF3350931913FF02C /* NurseDetails.swift */; };
+		DBE73C516D16D50AC768B359 /* APIError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DE76FDFF8C8E8533CCA438A /* APIError.swift */; };
+		E30663135B3934604F57E05E /* Nurse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A50C0B2577235B1BD799E49 /* Nurse.swift */; };
+		EB38EC0B69972137E92B8070 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFBC24144483982495A4172A /* APIClient.swift */; };
+		FFE5A4B1BC0890E2A127585C /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 9A38669158F03E77022D2FAC /* PrivacyInfo.xcprivacy */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		51C38EDAE8E0F60F10A6E288 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5863DB9C76303F99F7DA5D91 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A4C6C660BA55163545643F9B;
+			remoteInfo = NurseMate;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0E8E53D30219076E2EE679C8 /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
+		166C2CED1BB0663C1C0DA44C /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		1B823CBE8D015404C35FA772 /* NurseMateTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NurseMateTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		263003BFFD31DC46A9471643 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		2BC61544CF2C0BAA8345BEA3 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		30060BAF32E8C22FC50083A6 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		3DE76FDFF8C8E8533CCA438A /* APIError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIError.swift; sourceTree = "<group>"; };
+		4A50C0B2577235B1BD799E49 /* Nurse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Nurse.swift; sourceTree = "<group>"; };
+		6664245CF3350931913FF02C /* NurseDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NurseDetails.swift; sourceTree = "<group>"; };
+		749764EA56F2F05A18F93473 /* NewSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewSession.swift; sourceTree = "<group>"; };
+		96233A93447307268F405506 /* SessionStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStoreTests.swift; sourceTree = "<group>"; };
+		9A38669158F03E77022D2FAC /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		9AA9361EB5CA7224B4C0C0D3 /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
+		A4B8E3B0482D859DEF97F9A9 /* TeamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamView.swift; sourceTree = "<group>"; };
+		B1E545B424FF8E7751F2CA4C /* RemoteContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteContent.swift; sourceTree = "<group>"; };
+		B673499FCC1E6C79A8DAF759 /* NurseMateApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NurseMateApp.swift; sourceTree = "<group>"; };
+		D566F1B5DE16A46C661F5D81 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D8D3249FDC255A992733789F /* TokenStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenStore.swift; sourceTree = "<group>"; };
+		E1E05298F99D5C20966CAB48 /* NurseMate.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = NurseMate.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EFBC24144483982495A4172A /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		FC055F3E6F00FF67ABAD686B /* StubTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StubTransport.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		6BAD3538095190871E9C8D2E = {
+			isa = PBXGroup;
+			children = (
+				EBF8B818B8F0857857C21AE5 /* NurseMate */,
+				838E8D9094DB288EA7466D08 /* NurseMateTests */,
+				8264BAC239A787633742E4BA /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8264BAC239A787633742E4BA /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E1E05298F99D5C20966CAB48 /* NurseMate.app */,
+				1B823CBE8D015404C35FA772 /* NurseMateTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		838E8D9094DB288EA7466D08 /* NurseMateTests */ = {
+			isa = PBXGroup;
+			children = (
+				96233A93447307268F405506 /* SessionStoreTests.swift */,
+				FC055F3E6F00FF67ABAD686B /* StubTransport.swift */,
+			);
+			path = NurseMateTests;
+			sourceTree = "<group>";
+		};
+		8F4DADD67E3F025C1879D17E /* Session */ = {
+			isa = PBXGroup;
+			children = (
+				0E8E53D30219076E2EE679C8 /* SessionStore.swift */,
+				9AA9361EB5CA7224B4C0C0D3 /* SignInView.swift */,
+				D8D3249FDC255A992733789F /* TokenStore.swift */,
+			);
+			path = Session;
+			sourceTree = "<group>";
+		};
+		915B6D2173305396B0435449 /* API */ = {
+			isa = PBXGroup;
+			children = (
+				EFBC24144483982495A4172A /* APIClient.swift */,
+				3DE76FDFF8C8E8533CCA438A /* APIError.swift */,
+				749764EA56F2F05A18F93473 /* NewSession.swift */,
+				4A50C0B2577235B1BD799E49 /* Nurse.swift */,
+			);
+			path = API;
+			sourceTree = "<group>";
+		};
+		9B43981A9C1FBBA59A600354 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				D566F1B5DE16A46C661F5D81 /* Assets.xcassets */,
+				263003BFFD31DC46A9471643 /* Info.plist */,
+				30060BAF32E8C22FC50083A6 /* Localizable.xcstrings */,
+				9A38669158F03E77022D2FAC /* PrivacyInfo.xcprivacy */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		B2E6B6A86E03A602052CD7EB /* Team */ = {
+			isa = PBXGroup;
+			children = (
+				6664245CF3350931913FF02C /* NurseDetails.swift */,
+				A4B8E3B0482D859DEF97F9A9 /* TeamView.swift */,
+			);
+			path = Team;
+			sourceTree = "<group>";
+		};
+		D050A18CE4E0478304E9FD39 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				B673499FCC1E6C79A8DAF759 /* NurseMateApp.swift */,
+				B1E545B424FF8E7751F2CA4C /* RemoteContent.swift */,
+				2BC61544CF2C0BAA8345BEA3 /* RootView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		E45BE6045CA974029BC78866 /* Profile */ = {
+			isa = PBXGroup;
+			children = (
+				166C2CED1BB0663C1C0DA44C /* ProfileView.swift */,
+			);
+			path = Profile;
+			sourceTree = "<group>";
+		};
+		EBF8B818B8F0857857C21AE5 /* NurseMate */ = {
+			isa = PBXGroup;
+			children = (
+				915B6D2173305396B0435449 /* API */,
+				D050A18CE4E0478304E9FD39 /* App */,
+				E45BE6045CA974029BC78866 /* Profile */,
+				9B43981A9C1FBBA59A600354 /* Resources */,
+				8F4DADD67E3F025C1879D17E /* Session */,
+				B2E6B6A86E03A602052CD7EB /* Team */,
+			);
+			path = NurseMate;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		80D659AD3BD886A0D04BB155 /* NurseMateTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 109E69D7F33D760DED1E1445 /* Build configuration list for PBXNativeTarget "NurseMateTests" */;
+			buildPhases = (
+				023869FEFB0F52F2372B31B6 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				57A955A268B0C601E115E6E3 /* PBXTargetDependency */,
+			);
+			name = NurseMateTests;
+			packageProductDependencies = (
+			);
+			productName = NurseMateTests;
+			productReference = 1B823CBE8D015404C35FA772 /* NurseMateTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A4C6C660BA55163545643F9B /* NurseMate */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 36CCB413494DAD2E987F541F /* Build configuration list for PBXNativeTarget "NurseMate" */;
+			buildPhases = (
+				44F5213845D2C06D1BE2B020 /* Sources */,
+				4EC5535912BA54138096C5D8 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NurseMate;
+			packageProductDependencies = (
+			);
+			productName = NurseMate;
+			productReference = E1E05298F99D5C20966CAB48 /* NurseMate.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5863DB9C76303F99F7DA5D91 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = D8141AB48ED75E5AF2E4B0CB /* Build configuration list for PBXProject "NurseMate" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+				fr,
+			);
+			mainGroup = 6BAD3538095190871E9C8D2E;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 8264BAC239A787633742E4BA /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A4C6C660BA55163545643F9B /* NurseMate */,
+				80D659AD3BD886A0D04BB155 /* NurseMateTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4EC5535912BA54138096C5D8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3E9A8F63B3FB18AB0522ABC4 /* Assets.xcassets in Resources */,
+				A44EC142F643868AF5EDD609 /* Localizable.xcstrings in Resources */,
+				FFE5A4B1BC0890E2A127585C /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		023869FEFB0F52F2372B31B6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				88C1C7579F94154F08753015 /* SessionStoreTests.swift in Sources */,
+				57A35FA142A94A0F83653DA6 /* StubTransport.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		44F5213845D2C06D1BE2B020 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EB38EC0B69972137E92B8070 /* APIClient.swift in Sources */,
+				DBE73C516D16D50AC768B359 /* APIError.swift in Sources */,
+				8841C70DE009B374B3B01893 /* NewSession.swift in Sources */,
+				E30663135B3934604F57E05E /* Nurse.swift in Sources */,
+				D0A900C5E36999465AD96316 /* NurseDetails.swift in Sources */,
+				14B331A2AFD29671EC8BF806 /* NurseMateApp.swift in Sources */,
+				C5B12ACFA3858E6F14F3808F /* ProfileView.swift in Sources */,
+				ABF07BD858307CE742A566BA /* RemoteContent.swift in Sources */,
+				C505EC5D8CDD82A87A650CC7 /* RootView.swift in Sources */,
+				51F8A3848E7CCAD6471A1168 /* SessionStore.swift in Sources */,
+				300C0B67489C21601C3BE70F /* SignInView.swift in Sources */,
+				30ABAC41749E73DCF9D0C4E7 /* TeamView.swift in Sources */,
+				A652BA02B5FA727B7ABFC8B8 /* TokenStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		57A955A268B0C601E115E6E3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A4C6C660BA55163545643F9B /* NurseMate */;
+			targetProxy = 51C38EDAE8E0F60F10A6E288 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0E02F23706A0ED1FDAB6D999 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.archnops.NurseMateTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NurseMate.app/NurseMate";
+			};
+			name = Release;
+		};
+		2405B88770AB79EF6CA019CE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		47C9888E1A12C4AB4D6081A2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				API_BASE_URL = "https:/$()/api.nursemate.invalid";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = NurseMate/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.archnops.nursemate;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		76C20CFD0C67F57EF1224C17 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.archnops.NurseMateTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NurseMate.app/NurseMate";
+			};
+			name = Debug;
+		};
+		C3E46E1EAA080F0EAFE0D5C0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		D689F0EC9E55F235338D65AF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				API_BASE_URL = "http:/$()/localhost:8080";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = NurseMate/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.archnops.nursemate;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		109E69D7F33D760DED1E1445 /* Build configuration list for PBXNativeTarget "NurseMateTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				76C20CFD0C67F57EF1224C17 /* Debug */,
+				0E02F23706A0ED1FDAB6D999 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		36CCB413494DAD2E987F541F /* Build configuration list for PBXNativeTarget "NurseMate" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D689F0EC9E55F235338D65AF /* Debug */,
+				47C9888E1A12C4AB4D6081A2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D8141AB48ED75E5AF2E4B0CB /* Build configuration list for PBXProject "NurseMate" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2405B88770AB79EF6CA019CE /* Debug */,
+				C3E46E1EAA080F0EAFE0D5C0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 5863DB9C76303F99F7DA5D91 /* Project object */;
+}
