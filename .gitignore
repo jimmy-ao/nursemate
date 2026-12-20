@@ -42,3 +42,23 @@ terraform.rc
 # Optional: ignore plan files saved before destroying Terraform configuration
 # Uncomment the line below if you want to ignore planout files.
 # planout
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Build output and dependencies
+target/
+node_modules/
+dist/
+coverage/
+
+# Xcode
+ios/build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# macOS
+.DS_Store
