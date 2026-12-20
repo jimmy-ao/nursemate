@@ -1,0 +1,75 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["diagrams"]
+# ///
+"""NurseMate architecture diagram.
+
+Regenerate after any architecture change (requires Graphviz: `brew install graphviz`, and uv):
+    cd docs/architecture && uv run architecture.py
+Outputs architecture.png next to this file.
+"""
+from diagrams import Cluster, Diagram, Edge
+from diagrams.aws.compute import ECR, Fargate
+from diagrams.aws.database import RDS
+from diagrams.aws.management import Cloudtrail, Cloudwatch
+from diagrams.aws.network import ALB, CloudFront, Route53
+from diagrams.aws.security import ACM, WAF, Cognito, Guardduty, KMS, SecretsManager
+from diagrams.aws.storage import S3
+from diagrams.generic.device import Mobile
+from diagrams.onprem.client import Users
+
+graph_attr = {"fontsize": "20", "pad": "0.5", "splines": "spline"}
+
+with Diagram(
+    "NurseMate architecture",
+    filename="architecture",
+    outformat="png",
+    show=False,
+    direction="LR",
+    graph_attr=graph_attr,
+):
+    nurses = Mobile("iOS app\n(Swift, SwiftUI)")
+    psc = Users("Pro Santé Connect\n(e-CPS, ANS)")
+    web_users = Users("Web users\n(support, privacy, admin)")
+
+    with Cluster("AWS eu-west-3 (Paris), HDS v2 certified: all health data stays here, backups in EEA only"):
+        dns = Route53("Route 53")
+        cert = ACM("ACM\n(TLS certificates)")
+
+        with Cluster("Edge"):
+            waf = WAF("AWS WAF")
+            cdn = CloudFront("CloudFront")
+
+        site = S3("S3\nReact + Vite static build\n(private, OAC)")
+        rx = S3("S3 prescriptions\n(private, KMS, versioned)")
+        auth = Cognito("Cognito (proposed)\nfederated with\nPro Santé Connect")
+
+        with Cluster("VPC"):
+            with Cluster("Public subnets"):
+                alb = ALB("Application\nLoad Balancer")
+            with Cluster("Private subnets (Multi-AZ)"):
+                api = Fargate("Rust API\n(Axum) on ECS Fargate\n(proposed hosting)")
+                db = RDS("RDS PostgreSQL\nMulti-AZ, encrypted")
+
+        with Cluster("Security and operations"):
+            secrets = SecretsManager("Secrets Manager")
+            kms = KMS("KMS\n(encrypts RDS, S3, secrets)")
+            ecr = ECR("ECR\n(container images)")
+            logs = Cloudwatch("CloudWatch\nlogs, metrics, alarms")
+            trail = Cloudtrail("CloudTrail")
+            gd = Guardduty("GuardDuty")
+
+    web_users >> Edge(label="HTTPS") >> dns
+    nurses >> Edge(label="HTTPS") >> dns
+    dns >> waf >> cdn
+    cert - Edge(style="dotted") - cdn
+    cdn >> Edge(label="static site") >> site
+    cdn >> Edge(label="/api") >> alb
+    nurses >> Edge(label="sign in", style="dashed") >> auth
+    auth >> Edge(label="OIDC", style="dashed") >> psc
+    alb >> api >> Edge(label="SQLx, TLS") >> db
+    api >> Edge(label="verify JWT", style="dashed") >> auth
+    api >> Edge(style="dashed") >> secrets
+    ecr >> Edge(style="dashed") >> api
+    nurses >> Edge(label="prescription photo\n(pre-signed URL)", color="darkgreen") >> rx
+    api >> Edge(label="issues pre-signed URLs", style="dashed", color="darkgreen") >> rx
