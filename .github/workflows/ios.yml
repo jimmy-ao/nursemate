@@ -1,0 +1,32 @@
+name: iOS
+on:
+  pull_request:
+    paths: [ios/**, .github/workflows/ios.yml]
+  push:
+    branches: [main]
+    paths: [ios/**, .github/workflows/ios.yml]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lint
+        run: |
+          command -v swiftlint || brew install swiftlint
+          swiftlint --strict
+      - name: Test on the first available iPhone
+        run: |
+          device=$(xcrun simctl list devices available --json |
+            jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcodebuild test -scheme NurseMate -destination "id=$device" -derivedDataPath build

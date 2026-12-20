@@ -1,0 +1,135 @@
+# NurseMate features and data model
+
+Status: agreed scope (2026-12-20). Built so far: demo sign-in, viewing nurses and groups, and the audit log. Open questions are listed at the end.
+
+NurseMate is for **self-employed (independent) nurses who give care at patients' homes**, working alone or as a group of nurses sharing patients.
+
+All examples, fixtures, seeds and screenshots use **demo data only**. Patient health information is sensitive personal health data: see "Data protection" below and the guardrails in `CLAUDE.md`.
+
+## Features
+
+1. **Patients**: create, view, edit and archive patients, with their health information.
+2. **Treatments**: define the treatments a patient receives: type, duration and the action the nurse must perform.
+3. **Nurses**: manage the nurse team and their contact details.
+4. **Group calendar**: one view of all scheduled care for all nurses (day, week and month views, filter by nurse or area). The group is the nurses who share patients, for example the members of one practice.
+5. **Personal calendar**: the signed-in nurse sees only the care assigned to them.
+6. **Prescriptions**: take or pick a photo of a paper prescription and attach it to the patient (and optionally to a treatment).
+7. **Medical handover**: nurses of the same practice leave handover notes on a patient, so the next nurse knows what was done and what to watch.
+
+## Entities
+
+Every entity also has `id` (UUID), `created_at`, `updated_at` and `created_by`/`updated_by` for auditing.
+
+### Patient
+
+| Field | Type | Notes |
+|---|---|---|
+| `first_name` | string | required |
+| `last_name` | string | required |
+| `birth_date` | date | required |
+| `location` | home address | where care is given: street, postal code, city, country, plus access notes (door code, floor). Sensitive personal data |
+| `health_information` | structured (see below) | sensitive personal health data. Encrypted, access logged |
+| `archived_at` | timestamp, nullable | soft delete; hard deletion follows the retention policy |
+
+### Health information (structured, part of Patient)
+
+Each list item is its own record so it can be added, edited and removed separately, with its history in the audit log.
+
+| Field | Type | Notes |
+|---|---|---|
+| `allergies` | list of {`substance`, `reaction`, `severity` (mild, moderate, severe)} | severe allergies are highlighted on every visit |
+| `conditions` | list of {`name`, `since` (date, optional), `notes`} | diagnoses and chronic conditions |
+| `medications` | list of {`name`, `dosage`, `frequency`, `prescribed_by`, `start_date`, `end_date`} | current and past medications |
+| `general_practitioner` | {`name`, `phone`, `email`, `address`, `professional_id` (optional, for example RPPS number in France)} | the patient's GP (family doctor), contacted for prescriptions and follow-up |
+| `emergency_contact` | {`name`, `relationship`, `phone`} | person to call |
+| `notes` | text, optional | anything that does not fit above |
+
+Field lists may later use standard codes (for example SNOMED CT or ATC), but plain names are enough for the first version.
+
+### Treatment
+
+| Field | Type | Notes |
+|---|---|---|
+| `patient_id` | reference | the patient receiving it |
+| `type` | enum or string | for example injection, dressing, medication, vitals check |
+| `duration` | duration | default length of one care; used to pre-fill a care's end |
+| `action` | text | what the nurse must do |
+| `start_date` / `end_date` | date | period the treatment runs |
+| `recurrence` | rule | how often care happens (for example daily at 08:00), used to generate cares |
+
+### Prescription
+
+| Field | Type | Notes |
+|---|---|---|
+| `patient_id` | reference | required |
+| `treatment_id` | reference, nullable | the treatment it prescribes, if known |
+| `prescriber_name` | string | usually the GP |
+| `prescribed_on` | date | date on the prescription |
+| `valid_until` | date, nullable | end of validity |
+| `photos` | list of {`object_key`, `content_type`, `size`, `sha256`} | one or more pages; files live in the private prescriptions S3 bucket, never in the database |
+| `notes` | text, optional | |
+
+Photo handling: the iOS app takes the photo with the camera (or picks one) and uploads it straight to S3 through a short-lived pre-signed URL issued by the API after checking the nurse's access. Photos are encrypted with KMS, the bucket is private with no public access, and photos are only viewed through short-lived pre-signed URLs. The app does not save prescription photos to the photo library or iCloud and removes local copies after upload. JPEG or HEIC, metadata (EXIF, GPS) stripped before upload, maximum 10 MB per page.
+
+### Handover note
+
+| Field | Type | Notes |
+|---|---|---|
+| `patient_id` | reference | required |
+| `care_id` | reference, nullable | the care it reports on |
+| `author_nurse_id` | reference | who wrote it |
+| `written_at` | timestamp | |
+| `done` | text | what was done (care given, observations, vitals) |
+| `to_watch` | text, optional | what the next nurse should check or do |
+| `priority` | enum | normal, important |
+| `read_by` | list of {`nurse_id`, `read_at`} | shows who has read it |
+
+Handover notes are visible to all nurses of the practice who care for the patient, shown newest first on the patient and on the next care. Notes are not edited after the fact: corrections are added as a new note, so the record stays reliable.
+
+### Nurse
+
+| Field | Type | Notes |
+|---|---|---|
+| `first_name` | string | required |
+| `last_name` | string | required |
+| `phone_number` | string | E.164 format |
+| `email` | string | unique; used for sign-in |
+| `location` | address | the nurse's practice or base address, used to plan rounds |
+
+### Care
+
+A care is one scheduled session of a treatment for a patient. It is what both calendars display. Every care **must** have a start, an end and a treatment.
+
+| Field | Type | Notes |
+|---|---|---|
+| `treatment_id` | reference, **required** | the treatment given; also gives the patient, type and action |
+| `start` | timestamp, **required** | stored in UTC, shown in local time |
+| `end` | timestamp, **required** | must be after `start`; pre-filled as `start` + the treatment's duration, and the nurse can change it |
+| `nurse_id` | reference, required | assigned nurse |
+| `status` | enum | planned, done, missed, cancelled |
+| `done_at`, `note` | nullable | filled when the nurse completes the care |
+
+Validation (API and database): a care without `treatment_id`, `start` or `end` is rejected, and `end > start` is enforced with a check constraint. A care's start and end fall within its treatment's `start_date` and `end_date`.
+
+Relations: a patient has many treatments, prescriptions and handover notes; a treatment has many cares; a nurse is assigned many cares.
+
+## Calendars
+
+- **Group calendar**: every care for every nurse, coloured by nurse, filterable by nurse, patient and location.
+- **Personal calendar**: the cares where `nurse_id` is the signed-in nurse, in round order. This is the iOS app's home screen, with a button that opens the patient's address in Maps.
+- **First and last day of a care stand out** in both calendars. When a care spans several days, its first day and its last day are drawn differently from the days in between: a "Start" marker and a solid left edge on the first day, an "End" marker and a solid right edge on the last day, and a lighter fill for the days between. A care that starts and ends on the same day shows both markers. Markers use an icon and a text label as well as colour, so they stay clear with VoiceOver and for colour-blind users.
+- Calendars show the minimum patient data needed (name, location, action). Full health information opens only on demand, and that access is logged.
+
+## Data protection
+
+- Health information, home addresses, prescription photos and handover notes are encrypted at rest (KMS) and in transit, and never logged, cached in analytics, sent to third parties or stored in iCloud.
+- Access is role-based and limited to nurses who need it; every read or change of patient data is written to an audit log.
+- The iOS app keeps only what it needs offline, in encrypted storage, and clears it on sign-out.
+- French rules apply (see the French health regulations principle in `CLAUDE.md`): HDS-certified hosting in the Paris region with all copies in the EEA, GDPR and CNIL guidance, medical secrecy, Pro Santé Connect for nurse sign-in, and INS for patient identity once integrated.
+
+## Roles and assignment
+
+- There is a single role: **nurse**. There is no coordinator or admin role.
+- Nurses create and assign cares themselves: to themselves, or to another nurse in their group (for example to cover an absence).
+- Every nurse in a group can see and edit the group's patients, treatments and cares; every change is recorded in the audit log.
+- Each nurse manages their own profile; inviting a nurse into a group and removing one is done by any member of that group.

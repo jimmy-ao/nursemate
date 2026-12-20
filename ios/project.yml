@@ -1,0 +1,58 @@
+# Source of NurseMate.xcodeproj. After changing this file: `xcodegen` from ios/.
+name: NurseMate
+options:
+  bundleIdPrefix: com.archnops
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  NurseMate:
+    type: application
+    platform: iOS
+    sources: [NurseMate]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.archnops.nursemate
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+      configs:
+        Debug:
+          API_BASE_URL: "http:/$()/localhost:8080"
+        Release:
+          # Not decided yet. ".invalid" never resolves, so a release build cannot
+          # send data anywhere by mistake.
+          API_BASE_URL: "https:/$()/api.nursemate.invalid"
+    info:
+      path: NurseMate/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: NurseMate
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, fr]
+        APIBaseURL: $(API_BASE_URL)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+  NurseMateTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [NurseMateTests]
+    dependencies: [target: NurseMate]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  NurseMate:
+    build:
+      targets: { NurseMate: all, NurseMateTests: [test] }
+    test:
+      targets: [NurseMateTests]
