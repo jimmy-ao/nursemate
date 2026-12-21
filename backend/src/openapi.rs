@@ -50,6 +50,7 @@ use crate::routes::{
         cares::update,
         handovers::list,
         handovers::unread,
+        handovers::unread_count,
         handovers::create,
         handovers::mark_read,
         prescriptions::list,

@@ -9,7 +9,9 @@ struct HandoverInboxView: View {
     var body: some View {
         NavigationStack {
             RemoteContent(id: changes) {
-                try await session.call { try await $0.unreadHandovers(token: $1) }
+                let notes = try await session.call { try await $0.unreadHandovers(token: $1) }
+                await session.refreshUnreadHandovers()
+                return notes
             } content: { notes in
                 if notes.isEmpty {
                     ContentUnavailableView(
@@ -38,6 +40,7 @@ struct HandoverInboxView: View {
                 try await session.call { try await $0.markRead(note.id, token: $1) }
                 errorMessage = nil
                 changes += 1
+                await session.refreshUnreadHandovers()
             } catch {
                 errorMessage = (error as? APIError ?? .unexpected).localizedDescription
             }

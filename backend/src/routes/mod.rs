@@ -63,6 +63,7 @@ pub fn router() -> Router<AppState> {
             get(handovers::list).post(handovers::create),
         )
         .route("/v1/handovers/unread", get(handovers::unread))
+        .route("/v1/handovers/unread/count", get(handovers::unread_count))
         .route(
             "/v1/patients/{id}/prescriptions",
             get(prescriptions::list).post(prescriptions::create),

@@ -5,6 +5,8 @@ import Observation
 @Observable
 final class SessionStore {
     private(set) var isSignedIn: Bool
+    /// For the Handover tab's badge.
+    private(set) var unreadHandovers = 0
 
     private let api: APIClient
     private let tokens: any TokenStore
@@ -53,7 +55,15 @@ final class SessionStore {
         }
     }
 
+    /// Keeps the last count if the API can't be reached.
+    func refreshUnreadHandovers() async {
+        if let count = try? await call({ try await $0.unreadHandoverCount(token: $1) }) {
+            unreadHandovers = count
+        }
+    }
+
     private func clear() {
+        unreadHandovers = 0
         token = nil
         tokens.clear()
         isSignedIn = false

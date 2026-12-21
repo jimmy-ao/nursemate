@@ -186,6 +186,39 @@ pub async fn unread(
     Ok(Json(notes))
 }
 
+/// How many notes `GET /v1/handovers/unread` would return, for a badge.
+#[derive(Serialize, ToSchema)]
+pub struct UnreadCount {
+    /// At most 100.
+    pub count: i64,
+}
+
+/// The number of unread notes, without their content, so it can be checked
+/// often. It shows no patient data, so it is not written to the audit log.
+#[utoipa::path(get, path = "/v1/handovers/unread/count", tag = "handovers",
+    security(("session" = [])),
+    responses((status = 200, body = UnreadCount), (status = 401, body = ErrorBody)))]
+pub async fn unread_count(
+    State(state): State<AppState>,
+    nurse: CurrentNurse,
+) -> Result<Json<UnreadCount>, ApiError> {
+    let count = sqlx::query_scalar(
+        "SELECT count(*) FROM (
+            SELECT 1 FROM handover_notes h JOIN patients p ON p.id = h.patient_id
+            WHERE p.group_id IN (SELECT group_id FROM group_members WHERE nurse_id = $1)
+              AND p.archived_at IS NULL
+              AND h.written_at > now() - interval '30 days'
+              AND NOT EXISTS (SELECT 1 FROM handover_reads r
+                              WHERE r.note_id = h.id AND r.nurse_id = $1)
+            LIMIT $2) AS unread",
+    )
+    .bind(nurse.id)
+    .bind(MAX_UNREAD)
+    .fetch_one(&state.pool)
+    .await?;
+    Ok(Json(UnreadCount { count }))
+}
+
 /// Leave a note on a patient. It counts as read by its author.
 #[utoipa::path(post, path = "/v1/patients/{id}/handovers", tag = "handovers",
     security(("session" = [])), params(("id" = Uuid, Path)), request_body = NewHandoverNote,
