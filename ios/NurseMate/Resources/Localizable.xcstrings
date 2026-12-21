@@ -41,6 +41,46 @@
         }
       }
     },
+    "%lld nurses": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld nurse"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld nurses"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld infirmier"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld infirmiers"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "A care can last several days, such as a continuous infusion.": {
       "localizations": {
         "fr": {
@@ -231,6 +271,16 @@
         }
       }
     },
+    "Ask a nurse of the practice for a code. You will see its patients once you join.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demandez un code à un infirmier du cabinet. Vous verrez ses patients une fois membre."
+          }
+        }
+      }
+    },
     "Before you delete it, give your planned cares to another nurse. If you are the only nurse of a practice, add a nurse or archive its patients.": {
       "localizations": {
         "fr": {
@@ -317,6 +367,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ville"
+          }
+        }
+      }
+    },
+    "Code": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code"
           }
         }
       }
@@ -821,6 +881,36 @@
         }
       }
     },
+    "Invite a nurse": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inviter un infirmier"
+          }
+        }
+      }
+    },
+    "Join %@ on NurseMate with this code: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejoignez %1$@ sur NurseMate avec ce code : %2$@"
+          }
+        }
+      }
+    },
+    "Join a practice": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejoindre un cabinet"
+          }
+        }
+      }
+    },
     "Last day": {
       "localizations": {
         "fr": {
@@ -841,12 +931,32 @@
         }
       }
     },
+    "Leave %@? You will no longer see its patients.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitter %@ ? Vous ne verrez plus ses patients."
+          }
+        }
+      }
+    },
     "Leave a note on what was done and what to watch, for the next nurse.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Laissez une note sur ce qui a été fait et ce qu’il faut surveiller, pour l’infirmière ou l’infirmier suivant."
+          }
+        }
+      }
+    },
+    "Leave practice": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitter le cabinet"
           }
         }
       }
@@ -1111,6 +1221,16 @@
         }
       }
     },
+    "Nurses": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Infirmiers"
+          }
+        }
+      }
+    },
     "Open in Maps": {
       "localizations": {
         "fr": {
@@ -1217,6 +1337,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adresse du cabinet"
+          }
+        }
+      }
+    },
+    "Practices": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cabinets"
           }
         }
       }
@@ -1411,6 +1541,16 @@
         }
       }
     },
+    "Send the code": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyer le code"
+          }
+        }
+      }
+    },
     "Sending the photo…": {
       "localizations": {
         "fr": {
@@ -1521,6 +1661,26 @@
         }
       }
     },
+    "Start a practice": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer un cabinet"
+          }
+        }
+      }
+    },
+    "Start a practice, or join one with a code from a colleague.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créez un cabinet, ou rejoignez-en un avec le code d’un collègue."
+          }
+        }
+      }
+    },
     "Start date": {
       "localizations": {
         "fr": {
@@ -1587,6 +1747,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les soins que vous avez donnés restent dans le dossier de vos patients, indiqués comme donnés par un ancien infirmier, car le dossier de soins doit rester complet."
+          }
+        }
+      }
+    },
+    "The code works once, for 48 hours. Whoever uses it sees this practice’s patients, so give it only to the nurse you mean.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le code ne sert qu’une fois, pendant 48 heures. La personne qui l’utilise voit les patients de ce cabinet : ne le donnez qu’à l’infirmier concerné."
           }
         }
       }
@@ -1667,6 +1837,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cette photo ne peut pas être utilisée. Essayez-en une autre."
+          }
+        }
+      }
+    },
+    "This practice has too many unused codes. Wait for some to expire.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce cabinet a trop de codes inutilisés. Attendez que certains expirent."
           }
         }
       }
@@ -1821,6 +2001,16 @@
         }
       }
     },
+    "Valid until %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valable jusqu’au %@"
+          }
+        }
+      }
+    },
     "Vitals check": {
       "localizations": {
         "fr": {
@@ -1881,6 +2071,16 @@
         }
       }
     },
+    "You are already a member of this practice.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous êtes déjà membre de ce cabinet."
+          }
+        }
+      }
+    },
     "You are the only nurse of a practice that has patients. Add a nurse or archive its patients first.": {
       "localizations": {
         "fr": {
@@ -1897,6 +2097,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vous pourrez ensuite photographier ses pages. Version de démonstration : ne saisissez aucune donnée réelle de patient."
+          }
+        }
+      }
+    },
+    "You can then invite the nurses you share patients with.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pourrez ensuite inviter les infirmiers avec qui vous partagez des patients."
           }
         }
       }

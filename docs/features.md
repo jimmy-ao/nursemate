@@ -1,6 +1,6 @@
 # NurseMate features and data model
 
-Status: agreed scope (2026-12-20). Built so far: demo sign-in, viewing nurses and groups, patients with their health information, treatments, scheduling cares, the personal and group calendars, handover notes, prescription photos, account deletion, and the audit log. Open questions are listed at the end.
+Status: agreed scope (2026-12-20). Built so far: demo sign-in, viewing nurses and groups, patients with their health information, treatments, scheduling cares, the personal and group calendars, handover notes, prescription photos, account deletion, starting, joining and leaving a practice, and the audit log. Open questions are listed at the end.
 
 NurseMate is for **self-employed (independent) nurses who give care at patients' homes**, working alone or as a group of nurses sharing patients.
 
@@ -153,3 +153,5 @@ Relations: a patient has many treatments, prescriptions and handover notes; a tr
 - Nurses create and assign cares themselves: to themselves, or to another nurse in their group (for example to cover an absence).
 - Every nurse in a group can see and edit the group's patients, treatments and cares; every change is recorded in the audit log.
 - Each nurse manages their own profile; inviting a nurse into a group and removing one is done by any member of that group.
+
+Practices (built): any nurse can start a practice (`POST /v1/groups`) and is its first member. Any member invites a colleague from Team, with a one-time code (`POST /v1/groups/{id}/invites`): ten characters without look-alikes (no 0, O, 1, I or L), shown as `XXXXX-XXXXX`, valid once for 48 hours. The code is shown once and only its SHA-256 is stored; a practice has at most 10 unused codes. The colleague types it in Team (`POST /v1/invites/accept`), which ignores case, spaces and dashes; after 5 wrong codes in 15 minutes, joining is paused. Each nurse can leave a practice (`POST /v1/groups/{id}/leave`), except while they have planned cares for its patients or are its only nurse while it has patients. Creating, inviting, joining and leaving are written to the audit log. Not built yet: removing another nurse from a practice, and renaming a practice.

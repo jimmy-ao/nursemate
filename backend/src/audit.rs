@@ -17,6 +17,10 @@ pub enum Action {
     Delete,
     Archive,
     Restore,
+    /// Joined a practice.
+    Join,
+    /// Left a practice.
+    Leave,
 }
 
 impl Action {
@@ -31,6 +35,8 @@ impl Action {
             Self::Delete => "delete",
             Self::Archive => "archive",
             Self::Restore => "restore",
+            Self::Join => "join",
+            Self::Leave => "leave",
         }
     }
 }
@@ -39,6 +45,9 @@ impl Action {
 #[derive(Clone, Copy, Debug)]
 pub enum Target {
     Nurse(Uuid),
+    /// A practice (group of nurses).
+    Group(Uuid),
+    Invite(Uuid),
     /// Identity and address.
     Patient(Uuid),
     /// The patient's health information as a whole.
@@ -79,6 +88,8 @@ impl Target {
     fn parts(self) -> (&'static str, Uuid, Option<Uuid>) {
         match self {
             Self::Nurse(id) => ("nurse", id, None),
+            Self::Group(id) => ("group", id, None),
+            Self::Invite(id) => ("practice_invite", id, None),
             Self::Patient(id) => ("patient", id, Some(id)),
             Self::Health(id) => ("health", id, Some(id)),
             Self::HealthItem { id, patient_id } => ("health_item", id, Some(patient_id)),

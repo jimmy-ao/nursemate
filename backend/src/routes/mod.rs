@@ -32,7 +32,10 @@ pub fn router() -> Router<AppState> {
         )
         .route("/v1/nurses", get(nurses::list))
         .route("/v1/nurses/{id}", get(nurses::show))
-        .route("/v1/groups", get(groups::list))
+        .route("/v1/groups", get(groups::list).post(groups::create))
+        .route("/v1/groups/{id}/invites", post(groups::invite))
+        .route("/v1/groups/{id}/leave", post(groups::leave))
+        .route("/v1/invites/accept", post(groups::accept))
         .route("/v1/patients", get(patients::list).post(patients::create))
         .route(
             "/v1/patients/{id}",
