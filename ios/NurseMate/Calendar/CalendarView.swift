@@ -111,7 +111,9 @@ struct CalendarView: View {
                             CareRow(
                                 care: care,
                                 day: day,
-                                nurse: scope == .group ? week.nurses.first { $0.id == care.nurseId } : nil
+                                nurse: scope == .group ? week.nurses.first { $0.id == care.nurseId } : nil,
+                                tint: scope == .group
+                                    ? NursePalette.color(for: care.nurseId, in: week.nurses) : .accentColor
                             )
                         }
                         .tint(.primary)

@@ -7,6 +7,8 @@ struct CareRow: View {
     let day: Date
     /// Shown in the group calendar.
     var nurse: Nurse?
+    /// The nurse's colour in the group calendar; the app's accent otherwise.
+    var tint: Color = .accentColor
     /// Shown where cares of different days are listed together.
     var showsDate = false
 
@@ -14,7 +16,7 @@ struct CareRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            DayMarker(role: role)
+            DayMarker(role: role, tint: tint)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline) {
                     let date = care.startsAt.formatted(.dateTime.weekday().day().month())
@@ -34,9 +36,12 @@ struct CareRow: View {
                     .font(.subheadline)
                     .lineLimit(2)
                 if let nurse {
-                    Label(nurse.fullName, systemImage: "person")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                    Label {
+                        Text(nurse.fullName).foregroundStyle(.secondary)
+                    } icon: {
+                        Image(systemName: "person.fill").foregroundStyle(tint)
+                    }
+                    .font(.footnote)
                 }
             }
             .strikethrough(care.status == .cancelled)
@@ -74,23 +79,24 @@ struct CareRow: View {
 /// the days between and closes on the last day.
 private struct DayMarker: View {
     let role: Care.DayRole
+    let tint: Color
 
     var body: some View {
         VStack(spacing: 0) {
             Circle()
-                .fill(Color.accentColor)
+                .fill(tint)
                 .frame(width: 10, height: 10)
                 .opacity(role == .first || role == .single ? 1 : 0)
             Rectangle()
-                .fill(Color.accentColor.opacity(role == .single ? 0 : 0.5))
+                .fill(tint.opacity(role == .single ? 0 : 0.5))
                 .frame(width: 4)
                 .overlay {
                     if role == .middle {
-                        Rectangle().stroke(Color.accentColor, style: StrokeStyle(lineWidth: 2, dash: [3, 3]))
+                        Rectangle().stroke(tint, style: StrokeStyle(lineWidth: 2, dash: [3, 3]))
                     }
                 }
             Circle()
-                .fill(Color.accentColor)
+                .fill(tint)
                 .frame(width: 10, height: 10)
                 .opacity(role == .last ? 1 : 0)
         }

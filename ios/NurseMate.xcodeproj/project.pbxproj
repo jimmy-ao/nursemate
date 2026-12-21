@@ -20,6 +20,7 @@
 		3C3C76CA8191A928040A3C09 /* PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 880680C8F708C32DFAFBECC9 /* PracticeView.swift */; };
 		3E9A8F63B3FB18AB0522ABC4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D566F1B5DE16A46C661F5D81 /* Assets.xcassets */; };
 		416ABBAA9C939D272368FA22 /* HandoverNoteRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = E832FFCC84610310548A16DA /* HandoverNoteRow.swift */; };
+		41E773DBF904BB194B21DDD6 /* NursePalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = F962CB86D9D949249F402501 /* NursePalette.swift */; };
 		47DB072DC19EF3056D086B9E /* CalendarDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F64EE1AD627CCE44624DAC8F /* CalendarDate.swift */; };
 		49A438317F697D64FEB65D0E /* APIClient+Handovers.swift in Sources */ = {isa = PBXBuildFile; fileRef = B53D0804CEF054C0C85A0628 /* APIClient+Handovers.swift */; };
 		4D31A221D099FE9856103E99 /* DeleteAccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AA4D9F3FBCDB84DBE728CDE /* DeleteAccountView.swift */; };
@@ -29,6 +30,7 @@
 		55500A45CCFB110F46BA5AE4 /* TreatmentForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DEC293C8D785CF2C46CB583 /* TreatmentForm.swift */; };
 		56CFED2C2E3C4E1A5D6AE035 /* Patient.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDB0A4FE983F608DC2158AAD /* Patient.swift */; };
 		57A35FA142A94A0F83653DA6 /* StubTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC055F3E6F00FF67ABAD686B /* StubTransport.swift */; };
+		58FA96607BA408A6C699A119 /* NursePaletteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B60897857C9AD50441A6D3AF /* NursePaletteTests.swift */; };
 		5A5285D11CF95393EBF7C64B /* HandoverForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92B098C6FC683BF62835F13D /* HandoverForm.swift */; };
 		5B41C476002CDA0AD2073D65 /* APIClient+Patients.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DEF6164061642F99EFDC3DB /* APIClient+Patients.swift */; };
 		5FCEBCA4410220979E97937A /* HealthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66F062BF9C9B228F9BF23EB8 /* HealthView.swift */; };
@@ -142,6 +144,7 @@
 		AD91D8E159D7B62942C455E6 /* CareTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareTests.swift; sourceTree = "<group>"; };
 		B1E545B424FF8E7751F2CA4C /* RemoteContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteContent.swift; sourceTree = "<group>"; };
 		B53D0804CEF054C0C85A0628 /* APIClient+Handovers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIClient+Handovers.swift"; sourceTree = "<group>"; };
+		B60897857C9AD50441A6D3AF /* NursePaletteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NursePaletteTests.swift; sourceTree = "<group>"; };
 		B673499FCC1E6C79A8DAF759 /* NurseMateApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NurseMateApp.swift; sourceTree = "<group>"; };
 		B9602E5A4F89C0B8279FBFF6 /* PatientForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatientForm.swift; sourceTree = "<group>"; };
 		C7B5586394667E8F9E23C59B /* PatientView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatientView.swift; sourceTree = "<group>"; };
@@ -164,6 +167,7 @@
 		EFDE1CD226309D52064F4D4A /* HandoversView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandoversView.swift; sourceTree = "<group>"; };
 		F64EE1AD627CCE44624DAC8F /* CalendarDate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarDate.swift; sourceTree = "<group>"; };
 		F7659A1C7CA5D72C8D34CE29 /* APIClient+Cares.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIClient+Cares.swift"; sourceTree = "<group>"; };
+		F962CB86D9D949249F402501 /* NursePalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NursePalette.swift; sourceTree = "<group>"; };
 		FC055F3E6F00FF67ABAD686B /* StubTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StubTransport.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -224,6 +228,7 @@
 				309E9F7B4A93149A7C32A623 /* CareFilterTests.swift */,
 				AD91D8E159D7B62942C455E6 /* CareTests.swift */,
 				5EB0F4F8983C774BECBB1E51 /* HandoverTests.swift */,
+				B60897857C9AD50441A6D3AF /* NursePaletteTests.swift */,
 				7773F808928015FAB23C4C6B /* PatientTests.swift */,
 				CF7629FC8A76C4257B28229C /* PracticeTests.swift */,
 				7F0D7F7DF66B173B669AD626 /* PrescriptionTests.swift */,
@@ -322,6 +327,7 @@
 				D45A63B3000A5DA30403DE0E /* CareFilter.swift */,
 				DAB45EB485F9ABBE8C5E1D11 /* CareForm.swift */,
 				29B62C840E2448AAFAC2FA14 /* CareRow.swift */,
+				F962CB86D9D949249F402501 /* NursePalette.swift */,
 			);
 			path = Calendar;
 			sourceTree = "<group>";
@@ -461,6 +467,7 @@
 				D042E796AEB1A4F9FBB6620F /* CareFilterTests.swift in Sources */,
 				52B3587DBE4FE8C735C220F8 /* CareTests.swift in Sources */,
 				EE21F6B492BA886BE53E3CCC /* HandoverTests.swift in Sources */,
+				58FA96607BA408A6C699A119 /* NursePaletteTests.swift in Sources */,
 				9FBF7C6FF59F63F5F25448B4 /* PatientTests.swift in Sources */,
 				62305EC13F5F62BAF95C00E8 /* PracticeTests.swift in Sources */,
 				34EC961DBA6A452F60F9EF11 /* PrescriptionTests.swift in Sources */,
@@ -506,6 +513,7 @@
 				E30663135B3934604F57E05E /* Nurse.swift in Sources */,
 				D0A900C5E36999465AD96316 /* NurseDetails.swift in Sources */,
 				14B331A2AFD29671EC8BF806 /* NurseMateApp.swift in Sources */,
+				41E773DBF904BB194B21DDD6 /* NursePalette.swift in Sources */,
 				C3D51208B3DBB37C96281695 /* PagePhotoView.swift in Sources */,
 				56CFED2C2E3C4E1A5D6AE035 /* Patient.swift in Sources */,
 				5FD490D5E1E9166ECD575C84 /* PatientForm.swift in Sources */,
