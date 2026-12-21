@@ -10,9 +10,12 @@
 		116E308B43DCB9A0AE99A26C /* HandoverNote.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4197D1C465E2723B0390B800 /* HandoverNote.swift */; };
 		118618D94424ADD5A74F4BB8 /* CalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10DAF36CA66308A47F724082 /* CalendarView.swift */; };
 		14B331A2AFD29671EC8BF806 /* NurseMateApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B673499FCC1E6C79A8DAF759 /* NurseMateApp.swift */; };
+		29FDCABCDB31632215233410 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 530D1EB503992A12A6DF686E /* InfoPlist.xcstrings */; };
 		2A269814C6FFE7266B00E954 /* CareForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAB45EB485F9ABBE8C5E1D11 /* CareForm.swift */; };
 		300C0B67489C21601C3BE70F /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA9361EB5CA7224B4C0C0D3 /* SignInView.swift */; };
 		30ABAC41749E73DCF9D0C4E7 /* TeamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4B8E3B0482D859DEF97F9A9 /* TeamView.swift */; };
+		3248A0EEE27FB4F9327A6EB9 /* PreparedPhoto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69FB71AA2A0D9F88B35C74B3 /* PreparedPhoto.swift */; };
+		34EC961DBA6A452F60F9EF11 /* PrescriptionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F0D7F7DF66B173B669AD626 /* PrescriptionTests.swift */; };
 		3E9A8F63B3FB18AB0522ABC4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D566F1B5DE16A46C661F5D81 /* Assets.xcassets */; };
 		416ABBAA9C939D272368FA22 /* HandoverNoteRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = E832FFCC84610310548A16DA /* HandoverNoteRow.swift */; };
 		47DB072DC19EF3056D086B9E /* CalendarDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F64EE1AD627CCE44624DAC8F /* CalendarDate.swift */; };
@@ -27,11 +30,14 @@
 		5B41C476002CDA0AD2073D65 /* APIClient+Patients.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DEF6164061642F99EFDC3DB /* APIClient+Patients.swift */; };
 		5FCEBCA4410220979E97937A /* HealthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66F062BF9C9B228F9BF23EB8 /* HealthView.swift */; };
 		5FD490D5E1E9166ECD575C84 /* PatientForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9602E5A4F89C0B8279FBFF6 /* PatientForm.swift */; };
+		6022E98879E3316B91B15908 /* PrescriptionForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBE59A9180172A47BB467E51 /* PrescriptionForm.swift */; };
 		62F704EBD70223A9C59C4259 /* TreatmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46C2A86FAF7C1CD8406610FB /* TreatmentView.swift */; };
 		72BF9B95F2665DA76AB841C8 /* TreatmentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C200977992B5359EBA93FAE /* TreatmentsView.swift */; };
 		7AAD4FD30AD1D223A35BB67D /* CareContactsForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9210320C0C4CB694C67839 /* CareContactsForm.swift */; };
 		8841C70DE009B374B3B01893 /* NewSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 749764EA56F2F05A18F93473 /* NewSession.swift */; };
 		88C1C7579F94154F08753015 /* SessionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96233A93447307268F405506 /* SessionStoreTests.swift */; };
+		8F4FA4B1993A165851524310 /* CameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53A9A5FDB83B6866E28A25B4 /* CameraPicker.swift */; };
+		90BECF0C668C0D9C6A5142DC /* APIClient+Prescriptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDAEB70734C1ECA6E329E16A /* APIClient+Prescriptions.swift */; };
 		92BF53109FD4B6B5D5BC02BE /* CareRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29B62C840E2448AAFAC2FA14 /* CareRow.swift */; };
 		96810B03944B763A138F62F0 /* HealthItemRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC34A9763FAA19FEF2A949EA /* HealthItemRow.swift */; };
 		97D561265939C4FAB565F2D9 /* CareContactsSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEDFDD7B45DDB71E03B284BD /* CareContactsSections.swift */; };
@@ -40,10 +46,13 @@
 		A652BA02B5FA727B7ABFC8B8 /* TokenStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D3249FDC255A992733789F /* TokenStore.swift */; };
 		ABF07BD858307CE742A566BA /* RemoteContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E545B424FF8E7751F2CA4C /* RemoteContent.swift */; };
 		ABFF25CF759B6D4A532B3ACA /* PrivacyCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48303E5374DA03FB8DB32340 /* PrivacyCover.swift */; };
+		AC970CA3682D6268CEE8089E /* Prescription.swift in Sources */ = {isa = PBXBuildFile; fileRef = 364BE8356F8C9129AD0240A9 /* Prescription.swift */; };
 		B00D6AAC0829B2FA0E931005 /* APIClient+Cares.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7659A1C7CA5D72C8D34CE29 /* APIClient+Cares.swift */; };
 		B41A47BF04C888C66348FAEF /* PatientsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CBD17717EA758E98665ED24 /* PatientsView.swift */; };
+		B7EC436D15D66D0A6C084697 /* PrescriptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7429A31B6FCC0E91D6C5E0AD /* PrescriptionsView.swift */; };
 		C2BDDC1CA09B11FB118B74B6 /* ScheduleCaresForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78DABDF2D0C1E487D5A69F4C /* ScheduleCaresForm.swift */; };
 		C36C2C1D891A42DA53A233F2 /* Care.swift in Sources */ = {isa = PBXBuildFile; fileRef = D176A680E406E296F9FC5C0D /* Care.swift */; };
+		C3D51208B3DBB37C96281695 /* PagePhotoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45C1090C42991FDF71CB3BAB /* PagePhotoView.swift */; };
 		C505EC5D8CDD82A87A650CC7 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BC61544CF2C0BAA8345BEA3 /* RootView.swift */; };
 		C5B12ACFA3858E6F14F3808F /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 166C2CED1BB0663C1C0DA44C /* ProfileView.swift */; };
 		C8E457565EDA96F85A72C398 /* EditSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C7A6FD72ECEA0C47CB196F1 /* EditSheet.swift */; };
@@ -84,15 +93,21 @@
 		29B62C840E2448AAFAC2FA14 /* CareRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareRow.swift; sourceTree = "<group>"; };
 		2BC61544CF2C0BAA8345BEA3 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		30060BAF32E8C22FC50083A6 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		364BE8356F8C9129AD0240A9 /* Prescription.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Prescription.swift; sourceTree = "<group>"; };
 		3DE76FDFF8C8E8533CCA438A /* APIError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIError.swift; sourceTree = "<group>"; };
 		4197D1C465E2723B0390B800 /* HandoverNote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandoverNote.swift; sourceTree = "<group>"; };
+		45C1090C42991FDF71CB3BAB /* PagePhotoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PagePhotoView.swift; sourceTree = "<group>"; };
 		46C2A86FAF7C1CD8406610FB /* TreatmentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreatmentView.swift; sourceTree = "<group>"; };
 		48303E5374DA03FB8DB32340 /* PrivacyCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyCover.swift; sourceTree = "<group>"; };
 		4A50C0B2577235B1BD799E49 /* Nurse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Nurse.swift; sourceTree = "<group>"; };
+		530D1EB503992A12A6DF686E /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		53A9A5FDB83B6866E28A25B4 /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
 		5EB0F4F8983C774BECBB1E51 /* HandoverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandoverTests.swift; sourceTree = "<group>"; };
 		6664245CF3350931913FF02C /* NurseDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NurseDetails.swift; sourceTree = "<group>"; };
 		66F062BF9C9B228F9BF23EB8 /* HealthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthView.swift; sourceTree = "<group>"; };
+		69FB71AA2A0D9F88B35C74B3 /* PreparedPhoto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreparedPhoto.swift; sourceTree = "<group>"; };
 		6DEF6164061642F99EFDC3DB /* APIClient+Patients.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIClient+Patients.swift"; sourceTree = "<group>"; };
+		7429A31B6FCC0E91D6C5E0AD /* PrescriptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrescriptionsView.swift; sourceTree = "<group>"; };
 		7431DB5F5E3828829A60276B /* HandoverInboxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandoverInboxView.swift; sourceTree = "<group>"; };
 		749764EA56F2F05A18F93473 /* NewSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewSession.swift; sourceTree = "<group>"; };
 		7773F808928015FAB23C4C6B /* PatientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatientTests.swift; sourceTree = "<group>"; };
@@ -100,6 +115,7 @@
 		799B141BBB2F4C3FE221D333 /* PracticeGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeGroup.swift; sourceTree = "<group>"; };
 		7A9210320C0C4CB694C67839 /* CareContactsForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareContactsForm.swift; sourceTree = "<group>"; };
 		7DEC293C8D785CF2C46CB583 /* TreatmentForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreatmentForm.swift; sourceTree = "<group>"; };
+		7F0D7F7DF66B173B669AD626 /* PrescriptionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrescriptionTests.swift; sourceTree = "<group>"; };
 		8C7A6FD72ECEA0C47CB196F1 /* EditSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditSheet.swift; sourceTree = "<group>"; };
 		92B098C6FC683BF62835F13D /* HandoverForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandoverForm.swift; sourceTree = "<group>"; };
 		96233A93447307268F405506 /* SessionStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStoreTests.swift; sourceTree = "<group>"; };
@@ -124,6 +140,8 @@
 		E1E05298F99D5C20966CAB48 /* NurseMate.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = NurseMate.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E1F78FB43BF3EE6AA87F6FF7 /* PhoneNumber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneNumber.swift; sourceTree = "<group>"; };
 		E832FFCC84610310548A16DA /* HandoverNoteRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandoverNoteRow.swift; sourceTree = "<group>"; };
+		EBE59A9180172A47BB467E51 /* PrescriptionForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrescriptionForm.swift; sourceTree = "<group>"; };
+		EDAEB70734C1ECA6E329E16A /* APIClient+Prescriptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIClient+Prescriptions.swift"; sourceTree = "<group>"; };
 		EFBC24144483982495A4172A /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
 		EFDE1CD226309D52064F4D4A /* HandoversView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandoversView.swift; sourceTree = "<group>"; };
 		F64EE1AD627CCE44624DAC8F /* CalendarDate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarDate.swift; sourceTree = "<group>"; };
@@ -188,6 +206,7 @@
 				AD91D8E159D7B62942C455E6 /* CareTests.swift */,
 				5EB0F4F8983C774BECBB1E51 /* HandoverTests.swift */,
 				7773F808928015FAB23C4C6B /* PatientTests.swift */,
+				7F0D7F7DF66B173B669AD626 /* PrescriptionTests.swift */,
 				96233A93447307268F405506 /* SessionStoreTests.swift */,
 				FC055F3E6F00FF67ABAD686B /* StubTransport.swift */,
 			);
@@ -211,6 +230,7 @@
 				F7659A1C7CA5D72C8D34CE29 /* APIClient+Cares.swift */,
 				B53D0804CEF054C0C85A0628 /* APIClient+Handovers.swift */,
 				6DEF6164061642F99EFDC3DB /* APIClient+Patients.swift */,
+				EDAEB70734C1ECA6E329E16A /* APIClient+Prescriptions.swift */,
 				3DE76FDFF8C8E8533CCA438A /* APIError.swift */,
 				F64EE1AD627CCE44624DAC8F /* CalendarDate.swift */,
 				D176A680E406E296F9FC5C0D /* Care.swift */,
@@ -221,6 +241,8 @@
 				CDB0A4FE983F608DC2158AAD /* Patient.swift */,
 				E1F78FB43BF3EE6AA87F6FF7 /* PhoneNumber.swift */,
 				799B141BBB2F4C3FE221D333 /* PracticeGroup.swift */,
+				69FB71AA2A0D9F88B35C74B3 /* PreparedPhoto.swift */,
+				364BE8356F8C9129AD0240A9 /* Prescription.swift */,
 				A4DF8CBE4BB0F66CB42E4E60 /* Treatment.swift */,
 			);
 			path = API;
@@ -231,6 +253,7 @@
 			children = (
 				D566F1B5DE16A46C661F5D81 /* Assets.xcassets */,
 				263003BFFD31DC46A9471643 /* Info.plist */,
+				530D1EB503992A12A6DF686E /* InfoPlist.xcstrings */,
 				30060BAF32E8C22FC50083A6 /* Localizable.xcstrings */,
 				9A38669158F03E77022D2FAC /* PrivacyInfo.xcprivacy */,
 			);
@@ -285,6 +308,7 @@
 				7C25500491150DD0BB0C5BA4 /* Handover */,
 				EDB210F8FE43B61536DA8486 /* Health */,
 				30B14EDE2FF519135DE10565 /* Patients */,
+				EEEF9B0DF3F393618C11B460 /* Prescriptions */,
 				E45BE6045CA974029BC78866 /* Profile */,
 				9B43981A9C1FBBA59A600354 /* Resources */,
 				8F4DADD67E3F025C1879D17E /* Session */,
@@ -304,6 +328,17 @@
 				66F062BF9C9B228F9BF23EB8 /* HealthView.swift */,
 			);
 			path = Health;
+			sourceTree = "<group>";
+		};
+		EEEF9B0DF3F393618C11B460 /* Prescriptions */ = {
+			isa = PBXGroup;
+			children = (
+				53A9A5FDB83B6866E28A25B4 /* CameraPicker.swift */,
+				45C1090C42991FDF71CB3BAB /* PagePhotoView.swift */,
+				EBE59A9180172A47BB467E51 /* PrescriptionForm.swift */,
+				7429A31B6FCC0E91D6C5E0AD /* PrescriptionsView.swift */,
+			);
+			path = Prescriptions;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -383,6 +418,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3E9A8F63B3FB18AB0522ABC4 /* Assets.xcassets in Resources */,
+				29FDCABCDB31632215233410 /* InfoPlist.xcstrings in Resources */,
 				A44EC142F643868AF5EDD609 /* Localizable.xcstrings in Resources */,
 				FFE5A4B1BC0890E2A127585C /* PrivacyInfo.xcprivacy in Resources */,
 			);
@@ -398,6 +434,7 @@
 				52B3587DBE4FE8C735C220F8 /* CareTests.swift in Sources */,
 				EE21F6B492BA886BE53E3CCC /* HandoverTests.swift in Sources */,
 				9FBF7C6FF59F63F5F25448B4 /* PatientTests.swift in Sources */,
+				34EC961DBA6A452F60F9EF11 /* PrescriptionTests.swift in Sources */,
 				88C1C7579F94154F08753015 /* SessionStoreTests.swift in Sources */,
 				57A35FA142A94A0F83653DA6 /* StubTransport.swift in Sources */,
 			);
@@ -410,10 +447,12 @@
 				B00D6AAC0829B2FA0E931005 /* APIClient+Cares.swift in Sources */,
 				49A438317F697D64FEB65D0E /* APIClient+Handovers.swift in Sources */,
 				5B41C476002CDA0AD2073D65 /* APIClient+Patients.swift in Sources */,
+				90BECF0C668C0D9C6A5142DC /* APIClient+Prescriptions.swift in Sources */,
 				EB38EC0B69972137E92B8070 /* APIClient.swift in Sources */,
 				DBE73C516D16D50AC768B359 /* APIError.swift in Sources */,
 				47DB072DC19EF3056D086B9E /* CalendarDate.swift in Sources */,
 				118618D94424ADD5A74F4BB8 /* CalendarView.swift in Sources */,
+				8F4FA4B1993A165851524310 /* CameraPicker.swift in Sources */,
 				C36C2C1D891A42DA53A233F2 /* Care.swift in Sources */,
 				7AAD4FD30AD1D223A35BB67D /* CareContactsForm.swift in Sources */,
 				97D561265939C4FAB565F2D9 /* CareContactsSections.swift in Sources */,
@@ -433,12 +472,17 @@
 				E30663135B3934604F57E05E /* Nurse.swift in Sources */,
 				D0A900C5E36999465AD96316 /* NurseDetails.swift in Sources */,
 				14B331A2AFD29671EC8BF806 /* NurseMateApp.swift in Sources */,
+				C3D51208B3DBB37C96281695 /* PagePhotoView.swift in Sources */,
 				56CFED2C2E3C4E1A5D6AE035 /* Patient.swift in Sources */,
 				5FD490D5E1E9166ECD575C84 /* PatientForm.swift in Sources */,
 				50D297E7E091E58C7CA692F0 /* PatientView.swift in Sources */,
 				B41A47BF04C888C66348FAEF /* PatientsView.swift in Sources */,
 				DF2C0F7EF4F29338F78A607E /* PhoneNumber.swift in Sources */,
 				DAEDB6385E0DDCC7CC46ABC4 /* PracticeGroup.swift in Sources */,
+				3248A0EEE27FB4F9327A6EB9 /* PreparedPhoto.swift in Sources */,
+				AC970CA3682D6268CEE8089E /* Prescription.swift in Sources */,
+				6022E98879E3316B91B15908 /* PrescriptionForm.swift in Sources */,
+				B7EC436D15D66D0A6C084697 /* PrescriptionsView.swift in Sources */,
 				ABFF25CF759B6D4A532B3ACA /* PrivacyCover.swift in Sources */,
 				C5B12ACFA3858E6F14F3808F /* ProfileView.swift in Sources */,
 				ABF07BD858307CE742A566BA /* RemoteContent.swift in Sources */,

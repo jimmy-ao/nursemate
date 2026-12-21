@@ -57,6 +57,16 @@ pub enum Target {
         id: Uuid,
         patient_id: Uuid,
     },
+    /// The patient's prescriptions as a whole.
+    Prescriptions(Uuid),
+    Prescription {
+        id: Uuid,
+        patient_id: Uuid,
+    },
+    PrescriptionPage {
+        id: Uuid,
+        patient_id: Uuid,
+    },
     /// The patient's handover notes as a whole.
     Handovers(Uuid),
     Handover {
@@ -75,6 +85,11 @@ impl Target {
             Self::Treatments(id) => ("treatments", id, Some(id)),
             Self::Treatment { id, patient_id } => ("treatment", id, Some(patient_id)),
             Self::Care { id, patient_id } => ("care", id, Some(patient_id)),
+            Self::Prescriptions(id) => ("prescriptions", id, Some(id)),
+            Self::Prescription { id, patient_id } => ("prescription", id, Some(patient_id)),
+            Self::PrescriptionPage { id, patient_id } => {
+                ("prescription_page", id, Some(patient_id))
+            }
             Self::Handovers(id) => ("handovers", id, Some(id)),
             Self::Handover { id, patient_id } => ("handover", id, Some(patient_id)),
         }

@@ -10,6 +10,7 @@ use nursemate_api::{
     AppState, app,
     auth::{DemoPasswordProvider, hash_password},
     openapi::ApiDoc,
+    photos::MemoryPhotoStore,
 };
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -20,9 +21,14 @@ use uuid::Uuid;
 const PASSWORD: &str = "demo-password-for-tests";
 
 fn service(pool: &PgPool) -> Router {
+    service_with(pool, Arc::default())
+}
+
+fn service_with(pool: &PgPool, photos: Arc<MemoryPhotoStore>) -> Router {
     app(AppState {
         pool: pool.clone(),
         identity: Arc::new(DemoPasswordProvider::new(pool.clone()).unwrap()),
+        photos,
     })
 }
 
@@ -320,6 +326,7 @@ fn demo_patient(extra: Value) -> Value {
 /// A signed-in nurse with one patient, and another nurse outside the group.
 struct Practice {
     service: Router,
+    photos: Arc<MemoryPhotoStore>,
     group: Uuid,
     token: String,
     outsider: String,
@@ -333,7 +340,8 @@ impl Practice {
         let noa = add_nurse(pool, "Noa").await;
         let group = add_group(pool, "Demo", &[camille]).await;
         add_group(pool, "Other", &[noa]).await;
-        let service = service(pool);
+        let photos = Arc::<MemoryPhotoStore>::default();
+        let service = service_with(pool, photos.clone());
         let token = sign_in(&service, "Camille").await;
         let outsider = sign_in(&service, "Noa").await;
         let body = demo_patient(json!({ "group_id": group }));
@@ -350,6 +358,7 @@ impl Practice {
         let patient = format!("/v1/patients/{}", created["id"].as_str().unwrap());
         Self {
             service,
+            photos,
             group,
             token,
             outsider,
@@ -998,4 +1007,209 @@ async fn handover_notes_stay_within_the_practice(pool: PgPool) {
         let (status, _) = practice.note(body.clone()).await;
         assert!(status.is_client_error(), "{body}");
     }
+}
+
+/// The first bytes of a JPEG file, enough to pass the type check.
+const FAKE_JPEG: &[u8] = &[0xFF, 0xD8, 0xFF, 0xE0, 0, 16, b'J', b'F', b'I', b'F', 0];
+
+impl Practice {
+    async fn prescription(&self) -> Value {
+        let body = json!({ "prescriber_name": "Dr Exemple (démo)", "prescribed_on": "2026-12-01" });
+        let path = format!("{}/prescriptions", self.patient);
+        let (status, prescription) = self.send(Method::POST, &path, Some(body)).await;
+        assert_eq!(status, StatusCode::CREATED, "{prescription}");
+        prescription
+    }
+
+    /// Asks for an upload link, uploads `bytes` to it, and completes the page.
+    async fn upload(&self, prescription: &Value, bytes: &[u8]) -> (StatusCode, Value, String) {
+        let path = format!(
+            "/v1/prescriptions/{}/pages",
+            prescription["id"].as_str().unwrap()
+        );
+        let (status, upload) = self
+            .send(
+                Method::POST,
+                &path,
+                Some(json!({ "content_type": "image/jpeg" })),
+            )
+            .await;
+        assert_eq!(status, StatusCode::CREATED, "{upload}");
+        let url = upload["upload_url"].as_str().unwrap().to_owned();
+        self.photos.put(&url, bytes);
+        let page = upload["page_id"].as_str().unwrap();
+        let (status, body) = self
+            .send(
+                Method::POST,
+                &format!("/v1/prescription-pages/{page}/complete"),
+                None,
+            )
+            .await;
+        (status, body, url)
+    }
+}
+
+#[sqlx::test]
+async fn prescription_photos_are_checked_and_viewed_through_short_links(pool: PgPool) {
+    let practice = Practice::new(&pool).await;
+    let prescription = practice.prescription().await;
+    assert_eq!(prescription["pages"], json!([]));
+
+    let (status, page, url) = practice.upload(&prescription, FAKE_JPEG).await;
+    assert_eq!(status, StatusCode::OK, "{page}");
+    assert_eq!(page["size_bytes"], FAKE_JPEG.len());
+    assert_eq!(page["sha256"].as_str().unwrap().len(), 64);
+    let key = url.trim_start_matches("memory://");
+    assert!(
+        key.starts_with("prescriptions/"),
+        "keys hold ids only: {key}"
+    );
+    assert!(!key.contains("Fictif"));
+
+    let page_path = format!("/v1/prescription-pages/{}", page["id"].as_str().unwrap());
+    let (status, _) = practice
+        .send(Method::POST, &format!("{page_path}/complete"), None)
+        .await;
+    assert_eq!(status, StatusCode::CONFLICT, "a page is completed once");
+    let (status, link) = practice
+        .send(Method::GET, &format!("{page_path}/photo"), None)
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(link["expires_at"].is_string());
+
+    let (_, list) = practice
+        .send(
+            Method::GET,
+            &format!("{}/prescriptions", practice.patient),
+            None,
+        )
+        .await;
+    assert_eq!(list[0]["pages"].as_array().unwrap().len(), 1);
+
+    // A treatment can name its prescription.
+    let plan = json!({
+        "type": "dressing", "action": "Pansement (démo)", "duration_minutes": 20,
+        "start_date": "2026-12-02", "prescription_id": prescription["id"],
+    });
+    let (status, treatment) = practice
+        .send(
+            Method::POST,
+            &format!("{}/treatments", practice.patient),
+            Some(plan),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{treatment}");
+    assert_eq!(treatment["prescription_id"], prescription["id"]);
+
+    let reads: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM audit_log WHERE entity_type = 'prescription_page' AND action = 'read'",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(reads, 1);
+}
+
+#[sqlx::test]
+async fn uploads_that_are_not_photos_are_removed(pool: PgPool) {
+    let practice = Practice::new(&pool).await;
+    let prescription = practice.prescription().await;
+
+    let (status, _, url) = practice
+        .upload(&prescription, b"%PDF-1.7 not a photo")
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(
+        !practice
+            .photos
+            .contains(url.trim_start_matches("memory://"))
+    );
+
+    let too_large = [FAKE_JPEG, &vec![0; 10 * 1024 * 1024]].concat();
+    let (status, _, url) = practice.upload(&prescription, &too_large).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(
+        !practice
+            .photos
+            .contains(url.trim_start_matches("memory://"))
+    );
+
+    let (_, list) = practice
+        .send(
+            Method::GET,
+            &format!("{}/prescriptions", practice.patient),
+            None,
+        )
+        .await;
+    assert_eq!(list[0]["pages"], json!([]), "refused pages are not shown");
+}
+
+#[sqlx::test]
+async fn prescriptions_stay_within_the_practice(pool: PgPool) {
+    let practice = Practice::new(&pool).await;
+    let prescription = practice.prescription().await;
+    let (_, page, _) = practice.upload(&prescription, FAKE_JPEG).await;
+    let outsider = Some(practice.outsider.as_str());
+    let pages = format!(
+        "/v1/prescriptions/{}/pages",
+        prescription["id"].as_str().unwrap()
+    );
+    let page = format!("/v1/prescription-pages/{}", page["id"].as_str().unwrap());
+    let list = format!("{}/prescriptions", practice.patient);
+    for (method, path, body) in [
+        (Method::GET, list.clone(), None),
+        (
+            Method::POST,
+            list,
+            Some(json!({ "prescriber_name": "x", "prescribed_on": "2026-12-01" })),
+        ),
+        (
+            Method::POST,
+            pages,
+            Some(json!({ "content_type": "image/jpeg" })),
+        ),
+        (Method::POST, format!("{page}/complete"), None),
+        (Method::GET, format!("{page}/photo"), None),
+    ] {
+        let (status, _) = send(&practice.service, method.clone(), &path, outsider, body).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{method} {path}");
+    }
+
+    // Another patient's prescription can't be linked to a treatment.
+    let other = practice.prescription().await;
+    let (_, second) = practice
+        .send(
+            Method::POST,
+            "/v1/patients",
+            Some(demo_patient(json!({ "group_id": practice.group }))),
+        )
+        .await;
+    let plan = json!({
+        "type": "dressing", "action": "x", "duration_minutes": 20,
+        "start_date": "2026-12-02", "prescription_id": other["id"],
+    });
+    let path = format!("/v1/patients/{}/treatments", second["id"].as_str().unwrap());
+    let (status, _) = practice.send(Method::POST, &path, Some(plan)).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+
+    for body in [
+        json!({ "prescriber_name": " ", "prescribed_on": "2026-12-01" }),
+        json!({ "prescriber_name": "x", "prescribed_on": "2999-01-01" }),
+        json!({ "prescriber_name": "x", "prescribed_on": "2026-12-01", "valid_until": "2026-11-01" }),
+    ] {
+        let path = format!("{}/prescriptions", practice.patient);
+        let (status, _) = practice.send(Method::POST, &path, Some(body.clone())).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+    }
+    let (status, _) = practice
+        .send(
+            Method::POST,
+            &format!(
+                "/v1/prescriptions/{}/pages",
+                prescription["id"].as_str().unwrap()
+            ),
+            Some(json!({ "content_type": "application/pdf" })),
+        )
+        .await;
+    assert!(status.is_client_error());
 }

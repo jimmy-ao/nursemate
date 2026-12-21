@@ -6,6 +6,7 @@ pub mod config;
 pub mod error;
 pub mod extract;
 pub mod openapi;
+pub mod photos;
 pub mod request_log;
 pub mod routes;
 mod validate;
@@ -16,7 +17,7 @@ use axum::{Router, http::StatusCode, middleware};
 use sqlx::PgPool;
 use tower_http::{limit::RequestBodyLimitLayer, timeout::TimeoutLayer};
 
-use crate::auth::IdentityProvider;
+use crate::{auth::IdentityProvider, photos::PhotoStore};
 
 const MAX_BODY_BYTES: usize = 256 * 1024;
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
@@ -29,6 +30,7 @@ pub static MIGRATOR: sqlx::migrate::Migrator = sqlx::migrate!();
 pub struct AppState {
     pub pool: PgPool,
     pub identity: Arc<dyn IdentityProvider>,
+    pub photos: Arc<dyn PhotoStore>,
 }
 
 /// Builds the whole API, ready to serve.

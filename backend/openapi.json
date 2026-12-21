@@ -1381,6 +1381,143 @@
         ]
       }
     },
+    "/v1/patients/{id}/prescriptions": {
+      "get": {
+        "tags": [
+          "prescriptions"
+        ],
+        "summary": "A patient's prescriptions, newest first.",
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Prescription"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "prescriptions"
+        ],
+        "summary": "Record a prescription, then add photos of its pages.",
+        "operationId": "create",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrescriptionDetails"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prescription"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/v1/patients/{id}/restore": {
       "post": {
         "tags": [
@@ -1556,6 +1693,196 @@
             }
           },
           "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/prescription-pages/{id}/complete": {
+      "post": {
+        "tags": [
+          "prescriptions"
+        ],
+        "summary": "Check the uploaded photo and add the page to the prescription. A photo that\nis missing, too large or not of its type is removed and refused.",
+        "operationId": "complete_page",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/prescription-pages/{id}/photo": {
+      "get": {
+        "tags": [
+          "prescriptions"
+        ],
+        "summary": "A short-lived link to view one page's photo. Each view is logged.",
+        "operationId": "view_page",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoLink"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/prescriptions/{id}/pages": {
+      "post": {
+        "tags": [
+          "prescriptions"
+        ],
+        "summary": "Get a link to upload the photo of one page. JPEG or HEIC, 10 MB at most,\nwith location and other metadata removed by the app first.",
+        "operationId": "add_page",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPage"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageUpload"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
             "content": {
               "application/json": {
                 "schema": {
@@ -2607,6 +2934,18 @@
         },
         "additionalProperties": false
       },
+      "NewPage": {
+        "type": "object",
+        "required": [
+          "content_type"
+        ],
+        "properties": {
+          "content_type": {
+            "$ref": "#/components/schemas/PhotoType"
+          }
+        },
+        "additionalProperties": false
+      },
       "NewPatient": {
         "allOf": [
           {
@@ -2660,6 +2999,55 @@
             ],
             "description": "E.164 format.",
             "example": "+33199000001"
+          }
+        }
+      },
+      "Page": {
+        "type": "object",
+        "required": [
+          "id",
+          "content_type",
+          "size_bytes",
+          "sha256"
+        ],
+        "properties": {
+          "content_type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "Of the photo as uploaded, so a copy can be checked later."
+          },
+          "size_bytes": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageUpload": {
+        "type": "object",
+        "description": "Where and how to upload one page's photo.",
+        "required": [
+          "page_id",
+          "upload_url",
+          "expires_at"
+        ],
+        "properties": {
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "page_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "upload_url": {
+            "type": "string",
+            "description": "PUT the photo here, with the same `Content-Type`, then call complete."
           }
         }
       },
@@ -2808,6 +3196,102 @@
           }
         ]
       },
+      "PhotoLink": {
+        "type": "object",
+        "required": [
+          "url",
+          "expires_at"
+        ],
+        "properties": {
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "url": {
+            "type": "string",
+            "description": "GET the photo here. Don't keep it: it stops working at `expires_at`."
+          }
+        }
+      },
+      "PhotoType": {
+        "type": "string",
+        "enum": [
+          "image/jpeg",
+          "image/heic"
+        ]
+      },
+      "Prescription": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PrescriptionDetails"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "patient_id",
+              "created_at",
+              "created_by",
+              "pages"
+            ],
+            "properties": {
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "created_by": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "pages": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Page"
+                },
+                "description": "Pages whose photo has been uploaded and checked, in order."
+              },
+              "patient_id": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ]
+      },
+      "PrescriptionDetails": {
+        "type": "object",
+        "required": [
+          "prescriber_name",
+          "prescribed_on"
+        ],
+        "properties": {
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prescribed_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "prescriber_name": {
+            "type": "string",
+            "description": "Usually the general practitioner."
+          },
+          "valid_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      },
       "Priority": {
         "type": "string",
         "enum": [
@@ -2940,6 +3424,14 @@
             ],
             "format": "date",
             "description": "Leave out while the treatment has no planned end."
+          },
+          "prescription_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The prescription this treatment carries out. Nurses give care on a\nmedical prescription, so link it once it is recorded."
           },
           "recurrence": {
             "oneOf": [

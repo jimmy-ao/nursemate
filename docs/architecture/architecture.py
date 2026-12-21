@@ -79,5 +79,5 @@ with Diagram(
     api >> Edge(style="dashed") >> secrets
     ecr >> Edge(style="dashed") >> api
     nurses >> Edge(label="prescription photo\n(pre-signed URL)", color="darkgreen") >> rx
-    api >> Edge(label="issues pre-signed URLs", style="dashed", color="darkgreen") >> rx
+    api >> Edge(label="issues pre-signed URLs,\nchecks uploads", style="dashed", color="darkgreen") >> rx
     terraform >> Edge(label="state, TLS", style="dashed") >> state

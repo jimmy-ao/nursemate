@@ -5,6 +5,7 @@ pub mod health;
 pub mod health_records;
 pub mod nurses;
 pub mod patients;
+pub mod prescriptions;
 pub mod session;
 pub mod treatments;
 
@@ -49,6 +50,22 @@ pub fn router() -> Router<AppState> {
             get(handovers::list).post(handovers::create),
         )
         .route("/v1/handovers/unread", get(handovers::unread))
+        .route(
+            "/v1/patients/{id}/prescriptions",
+            get(prescriptions::list).post(prescriptions::create),
+        )
+        .route(
+            "/v1/prescriptions/{id}/pages",
+            post(prescriptions::add_page),
+        )
+        .route(
+            "/v1/prescription-pages/{id}/complete",
+            post(prescriptions::complete_page),
+        )
+        .route(
+            "/v1/prescription-pages/{id}/photo",
+            get(prescriptions::view_page),
+        )
         .route("/v1/handovers/{id}/read", post(handovers::mark_read))
         .route("/v1/cares/{id}", put(cares::update))
         .route("/v1/patients/{id}/health", get(health_records::show))

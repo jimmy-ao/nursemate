@@ -37,25 +37,7 @@ struct PatientView: View {
                     }
                 }
             }
-            Section {
-                NavigationLink {
-                    HealthView(patientID: patient.id)
-                } label: {
-                    Label("Health information", systemImage: "heart.text.square")
-                }
-                NavigationLink {
-                    TreatmentsView(patientID: patient.id)
-                } label: {
-                    Label("Treatments and cares", systemImage: "cross.case")
-                }
-                NavigationLink {
-                    HandoversView(patientID: patient.id)
-                } label: {
-                    Label("Handover notes", systemImage: "text.bubble")
-                }
-            } footer: {
-                Text("Each time you open a patient’s record, it is logged.")
-            }
+            recordSection(patient)
             archiveSection(patient)
         }
         .navigationTitle(patient.fullName)
@@ -66,6 +48,34 @@ struct PatientView: View {
             changes += 1
         } content: {
             PatientForm(patient: patient)
+        }
+    }
+
+    /// Parts of the care record, each opened on its own and logged.
+    private func recordSection(_ patient: Patient) -> some View {
+        Section {
+            NavigationLink {
+                HealthView(patientID: patient.id)
+            } label: {
+                Label("Health information", systemImage: "heart.text.square")
+            }
+            NavigationLink {
+                TreatmentsView(patientID: patient.id)
+            } label: {
+                Label("Treatments and cares", systemImage: "cross.case")
+            }
+            NavigationLink {
+                PrescriptionsView(patientID: patient.id)
+            } label: {
+                Label("Prescriptions", systemImage: "doc.text.image")
+            }
+            NavigationLink {
+                HandoversView(patientID: patient.id)
+            } label: {
+                Label("Handover notes", systemImage: "text.bubble")
+            }
+        } footer: {
+            Text("Each time you open a patient’s record, it is logged.")
         }
     }
 

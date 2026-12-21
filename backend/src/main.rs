@@ -1,6 +1,8 @@
 use std::{error::Error, sync::Arc};
 
-use nursemate_api::{AppState, MIGRATOR, app, auth::DemoPasswordProvider, config::Config};
+use nursemate_api::{
+    AppState, MIGRATOR, app, auth::DemoPasswordProvider, config::Config, photos::S3PhotoStore,
+};
 use sqlx::postgres::PgPoolOptions;
 use tokio::net::TcpListener;
 use tracing_subscriber::EnvFilter;
@@ -24,8 +26,12 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .await?;
     MIGRATOR.run(&pool).await?;
 
+    let photos = S3PhotoStore::from_env(&config).await?;
+    // Development only: in AWS the bucket is created by Terraform.
+    photos.create_bucket().await?;
     let state = AppState {
         identity: Arc::new(DemoPasswordProvider::new(pool.clone())?),
+        photos: Arc::new(photos),
         pool,
     };
     let listener = TcpListener::bind(config.bind_addr).await?;
