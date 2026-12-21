@@ -5,7 +5,9 @@ struct ProfileView: View {
 
     var body: some View {
         NavigationStack {
-            RemoteContent(load: session.me) { nurse in
+            RemoteContent {
+                try await session.call { try await $0.me(token: $1) }
+            } content: { nurse in
                 List {
                     Section {
                         Text(nurse.fullName).font(.title2.bold())

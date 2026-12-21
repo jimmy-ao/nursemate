@@ -21,10 +21,5 @@ struct Nurse: Decodable, Identifiable, Hashable, Sendable {
         }
     }
 
-    var fullName: String {
-        var name = PersonNameComponents()
-        name.givenName = firstName
-        name.familyName = lastName
-        return name.formatted()
-    }
+    var fullName: String { .fullName(firstName, lastName) }
 }

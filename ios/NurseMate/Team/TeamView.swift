@@ -5,7 +5,9 @@ struct TeamView: View {
 
     var body: some View {
         NavigationStack {
-            RemoteContent(load: session.nurses) { nurses in
+            RemoteContent {
+                try await session.call { try await $0.nurses(token: $1) }
+            } content: { nurses in
                 List(nurses) { nurse in
                     NavigationLink(value: nurse) {
                         VStack(alignment: .leading) {

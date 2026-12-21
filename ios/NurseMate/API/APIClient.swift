@@ -18,8 +18,7 @@ struct APIClient: Sendable {
     }
 
     func signIn(email: String, password: String) async throws -> NewSession {
-        let body = try JSONEncoder().encode(Credentials(email: email, password: password))
-        return try decode(await send("POST", "v1/session", body: body))
+        try decode(await send("POST", "v1/session", body: encode(Credentials(email: email, password: password))))
     }
 
     func signOut(token: String) async throws {
@@ -34,13 +33,14 @@ struct APIClient: Sendable {
         try decode(await send("GET", "v1/nurses", token: token))
     }
 
-    private func send(
+    func send(
         _ method: String,
         _ path: String,
+        query: [URLQueryItem] = [],
         token: String? = nil,
         body: Data? = nil
     ) async throws -> Data {
-        var request = URLRequest(url: baseURL.appending(path: path))
+        var request = URLRequest(url: baseURL.appending(path: path).appending(queryItems: query))
         request.httpMethod = method
         request.httpBody = body
         if body != nil {
@@ -67,7 +67,13 @@ struct APIClient: Sendable {
         return data
     }
 
-    private func decode<Value: Decodable>(_ data: Data) throws -> Value {
+    func encode(_ value: some Encodable) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.keyEncodingStrategy = .convertToSnakeCase
+        return try encoder.encode(value)
+    }
+
+    func decode<Value: Decodable>(_ data: Data) throws -> Value {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
         do {

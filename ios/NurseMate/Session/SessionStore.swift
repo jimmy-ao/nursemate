@@ -33,20 +33,13 @@ final class SessionStore {
         try? await api.signOut(token: token)
     }
 
-    func me() async throws -> Nurse {
-        try await authorized { try await $0.me(token: $1) }
-    }
-
-    func nurses() async throws -> [Nurse] {
-        try await authorized { try await $0.nurses(token: $1) }
-    }
-
-    private func authorized<Value: Sendable>(
-        _ call: (APIClient, String) async throws -> Value
+    /// Makes a call with the session's token, and signs out if it has ended.
+    func call<Value: Sendable>(
+        _ request: (APIClient, String) async throws -> Value
     ) async throws -> Value {
         guard let token else { throw APIError.unauthorized }
         do {
-            return try await call(api, token)
+            return try await request(api, token)
         } catch APIError.unauthorized {
             // A late reply to an old session must not end a newer one.
             if token == self.token { clear() }

@@ -1,6 +1,6 @@
 # NurseMate features and data model
 
-Status: agreed scope (2026-12-20). Built so far: demo sign-in, viewing nurses and groups, and the audit log. Open questions are listed at the end.
+Status: agreed scope (2026-12-20). Built so far: demo sign-in, viewing nurses and groups, patients with their health information, and the audit log. Open questions are listed at the end.
 
 NurseMate is for **self-employed (independent) nurses who give care at patients' homes**, working alone or as a group of nurses sharing patients.
 
@@ -30,10 +30,12 @@ Every entity also has `id` (UUID), `created_at`, `updated_at` and `created_by`/`
 | `location` | home address | where care is given: street, postal code, city, country, plus access notes (door code, floor). Sensitive personal data |
 | `health_information` | structured (see below) | sensitive personal health data. Encrypted, access logged |
 | `archived_at` | timestamp, nullable | soft delete; hard deletion follows the retention policy |
+| `group_id` | reference | the group of nurses that shares the patient |
+| `version` | integer | raised on each change; a change based on an older version is refused, so two nurses cannot overwrite each other |
 
 ### Health information (structured, part of Patient)
 
-Each list item is its own record so it can be added, edited and removed separately, with its history in the audit log.
+Each list item is its own record so it can be added, edited and removed separately, with its earlier versions kept in `record_history`. The audit log records who did what, but never holds field values.
 
 | Field | Type | Notes |
 |---|---|---|

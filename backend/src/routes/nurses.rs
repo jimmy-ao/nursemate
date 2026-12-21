@@ -6,10 +6,11 @@ use uuid::Uuid;
 
 use crate::{
     AppState,
-    audit::{self, Action, Entity},
+    audit::{self, Action, Target},
     auth::CurrentNurse,
     error::{ApiError, ErrorBody},
     extract::{ApiJson, PathId},
+    validate,
 };
 
 #[derive(Serialize, FromRow, ToSchema)]
@@ -58,11 +59,7 @@ impl UpdateNurse {
                 "First and last names must be 1 to 100 characters.",
             ));
         }
-        if !self.phone_number.as_deref().is_none_or(is_e164) {
-            return Err(ApiError::Validation(
-                "Enter the phone number in international format, such as +33199000001.",
-            ));
-        }
+        validate::phone(self.phone_number.as_deref())?;
         let address_ok = self.location.as_ref().is_none_or(|location| {
             [
                 &location.street,
@@ -81,14 +78,6 @@ impl UpdateNurse {
         }
         Ok(())
     }
-}
-
-fn is_e164(phone: &str) -> bool {
-    phone.strip_prefix('+').is_some_and(|digits| {
-        (7..=15).contains(&digits.len())
-            && !digits.starts_with('0')
-            && digits.bytes().all(|byte| byte.is_ascii_digit())
-    })
 }
 
 /// The signed-in nurse's profile.
@@ -154,8 +143,7 @@ pub async fn update_me(
         &mut transaction,
         &nurse,
         Action::Update,
-        Entity::Nurse,
-        nurse.id,
+        Target::Nurse(nurse.id),
     )
     .await?;
     transaction.commit().await?;
@@ -222,23 +210,4 @@ async fn visible(
     .fetch_all(&state.pool)
     .await?;
     Ok(nurses)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::is_e164;
-
-    #[test]
-    fn accepts_only_international_phone_numbers() {
-        assert!(is_e164("+33199000001"));
-        for phone in [
-            "0199000001",
-            "+0199000001",
-            "+331",
-            "+33 1 99 00",
-            "+3319900000112345",
-        ] {
-            assert!(!is_e164(phone), "{phone} should be rejected");
-        }
-    }
 }

@@ -78,7 +78,25 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .execute(&mut *transaction)
         .await?;
     }
+    sqlx::query(
+        "INSERT INTO patients (id, group_id, first_name, last_name, birth_date, street,
+                               postal_code, city, country, access_notes, created_by, updated_by)
+         SELECT p.id, $1, p.first_name, p.last_name, p.birth_date, p.street,
+                '00000', 'Ville-Démo', 'France', p.access_notes, n.id, n.id
+         FROM nurses n, (VALUES
+             ('00000000-0000-0000-0000-0000000000a1'::uuid, 'Patient', 'Fictif-Un',
+              '1940-01-01'::date, '2 rue de l''Exemple', 'Code fictif 0000, 2e étage'),
+             ('00000000-0000-0000-0000-0000000000a2'::uuid, 'Patiente', 'Fictive-Deux',
+              '1952-02-02'::date, '3 rue de l''Exemple', NULL)
+         ) AS p (id, first_name, last_name, birth_date, street, access_notes)
+         WHERE n.email = $2
+         ON CONFLICT (id) DO NOTHING",
+    )
+    .bind(GROUP_ID)
+    .bind(NURSES[0].3)
+    .execute(&mut *transaction)
+    .await?;
     transaction.commit().await?;
-    println!("Seeded {} demo nurses", NURSES.len());
+    println!("Seeded {} demo nurses and 2 demo patients", NURSES.len());
     Ok(())
 }
