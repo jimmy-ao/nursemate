@@ -1213,3 +1213,56 @@ async fn prescriptions_stay_within_the_practice(pool: PgPool) {
         .await;
     assert!(status.is_client_error());
 }
+
+#[sqlx::test]
+async fn expired_uploads_are_removed(pool: PgPool) {
+    let practice = Practice::new(&pool).await;
+    let prescription = practice.prescription().await;
+    let (_, done, _) = practice.upload(&prescription, FAKE_JPEG).await;
+    let path = format!(
+        "/v1/prescriptions/{}/pages",
+        prescription["id"].as_str().unwrap()
+    );
+    let (_, pending) = practice
+        .send(
+            Method::POST,
+            &path,
+            Some(json!({ "content_type": "image/jpeg" })),
+        )
+        .await;
+    let url = pending["upload_url"].as_str().unwrap();
+    practice.photos.put(url, FAKE_JPEG);
+
+    let removed = nursemate_api::routes::prescriptions::remove_expired_uploads(
+        &pool,
+        practice.photos.as_ref(),
+    )
+    .await
+    .unwrap();
+    assert_eq!(removed, 0, "recent uploads are left alone");
+
+    sqlx::query("UPDATE prescription_pages SET created_at = now() - interval '1 hour'")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let removed = nursemate_api::routes::prescriptions::remove_expired_uploads(
+        &pool,
+        practice.photos.as_ref(),
+    )
+    .await
+    .unwrap();
+    assert_eq!(removed, 1, "only the unfinished page");
+    assert!(
+        !practice
+            .photos
+            .contains(url.trim_start_matches("memory://"))
+    );
+    let left: Vec<Uuid> = sqlx::query_scalar("SELECT id FROM prescription_pages")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(
+        left,
+        vec![done["id"].as_str().unwrap().parse::<Uuid>().unwrap()]
+    );
+}

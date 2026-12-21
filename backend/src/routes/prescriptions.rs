@@ -403,3 +403,31 @@ async fn find(
     .await?
     .ok_or(ApiError::NotFound)
 }
+
+/// Removes pages whose upload window passed without a completed photo, with
+/// whatever was uploaded for them. Returns how many were removed.
+pub async fn remove_expired_uploads(
+    pool: &sqlx::PgPool,
+    photos: &dyn crate::photos::PhotoStore,
+) -> Result<u64, ApiError> {
+    let expired: Vec<(Uuid, String)> = sqlx::query_as(
+        "SELECT id, object_key FROM prescription_pages
+         WHERE uploaded_at IS NULL AND created_at < now() - make_interval(mins => $1)
+         ORDER BY created_at LIMIT 500",
+    )
+    .bind(UPLOAD_WINDOW_MINUTES)
+    .fetch_all(pool)
+    .await?;
+    let mut removed = 0;
+    for (id, key) in expired {
+        // The object first: a row left behind is retried next time.
+        photos.remove(&key).await?;
+        removed +=
+            sqlx::query("DELETE FROM prescription_pages WHERE id = $1 AND uploaded_at IS NULL")
+                .bind(id)
+                .execute(pool)
+                .await?
+                .rows_affected();
+    }
+    Ok(removed)
+}
