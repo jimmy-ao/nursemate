@@ -29,6 +29,17 @@ final class PracticeTests: XCTestCase {
         XCTAssertEqual(APIError(code: "something_new"), .unexpected)
     }
 
+    func testRemovingANurseCallsTheirMembership() async throws {
+        let transport = StubTransport(204, "")
+        let group = try XCTUnwrap(UUID(uuidString: "00000000-0000-0000-0000-000000000001"))
+        let nurse = try XCTUnwrap(UUID(uuidString: "00000000-0000-0000-0000-000000000002"))
+        try await client(transport).remove(nurse, from: group, token: "abc")
+        let request = await transport.requests.last
+        XCTAssertEqual(request?.httpMethod, "DELETE")
+        XCTAssertEqual(request?.url?.path(), "/v1/groups/\(group.uuidString)/members/\(nurse.uuidString)")
+        XCTAssertEqual(APIError(code: "nurse_has_planned_cares"), .nurseHasPlannedCares)
+    }
+
     func testOnlyLettersAndDigitsCountTowardsACode() {
         XCTAssertEqual("k7mqp 2xwhd-".count(where: \.isASCIIAlphanumeric), 10)
         XCTAssertFalse(Character("é").isASCIIAlphanumeric)

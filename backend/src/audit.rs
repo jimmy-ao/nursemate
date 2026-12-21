@@ -21,6 +21,8 @@ pub enum Action {
     Join,
     /// Left a practice.
     Leave,
+    /// Took another nurse out of a practice: one entry for the practice and one for the nurse.
+    RemoveMember,
 }
 
 impl Action {
@@ -37,6 +39,7 @@ impl Action {
             Self::Restore => "restore",
             Self::Join => "join",
             Self::Leave => "leave",
+            Self::RemoveMember => "remove_member",
         }
     }
 }

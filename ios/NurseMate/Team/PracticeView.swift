@@ -1,9 +1,24 @@
 import SwiftUI
 
-/// One practice: invite a colleague, or leave it.
+/// One practice: its nurses, inviting a colleague, renaming it, taking a
+/// nurse out, or leaving it.
 struct PracticeView: View {
-    let group: PracticeGroup
+    let team: Team
     let changed: () -> Void
+
+    @State private var group: PracticeGroup
+    @State private var isRenaming = false
+    @State private var nurseToRemove: Nurse?
+
+    init(group: PracticeGroup, team: Team, changed: @escaping () -> Void) {
+        _group = State(initialValue: group)
+        self.team = team
+        self.changed = changed
+    }
+
+    private var members: [Nurse] {
+        group.memberIds.compactMap { id in team.nurses.first { $0.id == id } }
+    }
 
     @Environment(SessionStore.self) private var session
     @Environment(\.dismiss) private var dismiss
@@ -14,12 +29,26 @@ struct PracticeView: View {
 
     var body: some View {
         List {
-            Section {
-                LabeledContent("Nurses", value: "\(group.memberIds.count)")
-            }
             if let errorMessage {
                 Section {
                     Label(errorMessage, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
+                }
+            }
+            Section("Nurses") {
+                ForEach(members) { nurse in
+                    if nurse.id == team.myID {
+                        LabeledContent(nurse.fullName, value: String(localized: "You"))
+                    } else {
+                        Text(nurse.fullName)
+                            .swipeActions {
+                                Button("Remove", role: .destructive) { nurseToRemove = nurse }
+                            }
+                            .contextMenu {
+                                Button("Remove from practice", systemImage: "person.badge.minus", role: .destructive) {
+                                    nurseToRemove = nurse
+                                }
+                            }
+                    }
                 }
             }
             Section {
@@ -42,6 +71,23 @@ struct PracticeView: View {
         }
         .navigationTitle(group.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            Button("Rename") { isRenaming = true }
+        }
+        .sheet(isPresented: $isRenaming) {
+            RenamePracticeForm(group: group) { renamed in
+                group = renamed
+                changed()
+            }
+        }
+        .confirmationDialog(
+            removalQuestion,
+            isPresented: Binding(get: { nurseToRemove != nil }, set: { if !$0 { nurseToRemove = nil } }),
+            titleVisibility: .visible,
+            presenting: nurseToRemove
+        ) { nurse in
+            Button("Remove from practice", role: .destructive) { remove(nurse) }
+        }
         .confirmationDialog(
             "Leave \(group.name)? You will no longer see its patients.",
             isPresented: $isConfirmingLeave,
@@ -55,6 +101,22 @@ struct PracticeView: View {
         run {
             let groupID = group.id
             invite = try await session.call { try await $0.invite(to: groupID, token: $1) }
+        }
+    }
+
+    private var removalQuestion: String {
+        guard let nurseToRemove else { return "" }
+        let name = nurseToRemove.fullName
+        return String(localized: "Remove \(name) from \(group.name)? They will no longer see its patients.")
+    }
+
+    private func remove(_ nurse: Nurse) {
+        run {
+            let groupID = group.id
+            let nurseID = nurse.id
+            try await session.call { try await $0.remove(nurseID, from: groupID, token: $1) }
+            group = PracticeGroup(id: group.id, name: group.name, memberIds: group.memberIds.filter { $0 != nurseID })
+            changed()
         }
     }
 
@@ -77,6 +139,31 @@ struct PracticeView: View {
                 errorMessage = (error as? APIError ?? .unexpected).localizedDescription
             }
             isWorking = false
+        }
+    }
+}
+
+private struct RenamePracticeForm: View {
+    let group: PracticeGroup
+    let renamed: (PracticeGroup) -> Void
+
+    @Environment(SessionStore.self) private var session
+    @State private var name: String
+
+    init(group: PracticeGroup, renamed: @escaping (PracticeGroup) -> Void) {
+        self.group = group
+        self.renamed = renamed
+        _name = State(initialValue: group.name)
+    }
+
+    var body: some View {
+        EditSheet(title: "Rename practice", canSave: !name.trimmingCharacters(in: .whitespaces).isEmpty) {
+            let groupID = group.id
+            let name = name
+            let group = try await session.call { try await $0.rename(groupID, to: name, token: $1) }
+            renamed(group)
+        } content: {
+            LabeledField("Name", text: $name)
         }
     }
 }

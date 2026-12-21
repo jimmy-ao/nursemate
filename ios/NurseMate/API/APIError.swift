@@ -15,6 +15,8 @@ enum APIError: Error, Equatable {
     /// Joining with a code for a practice the nurse is already in.
     case alreadyMember
     case tooManyInvites
+    /// Removing a nurse who still has planned cares in the practice.
+    case nurseHasPlannedCares
     case unexpected
 
     /// The API's error codes, from `ErrorBody.code`.
@@ -28,7 +30,8 @@ enum APIError: Error, Equatable {
         "planned_cares_remain": .plannedCaresRemain,
         "only_nurse_of_practice": .onlyNurseOfPractice,
         "already_member": .alreadyMember,
-        "too_many_invites": .tooManyInvites
+        "too_many_invites": .tooManyInvites,
+        "nurse_has_planned_cares": .nurseHasPlannedCares
     ]
 
     init(code: String?) {
@@ -67,6 +70,11 @@ extension APIError: LocalizedError {
             String(localized: "You are already a member of this practice.")
         case .tooManyInvites:
             String(localized: "This practice has too many unused codes. Wait for some to expire.")
+        case .nurseHasPlannedCares:
+            String(localized: """
+            This nurse still has planned cares here. Give them to another nurse, \
+            or cancel them, first.
+            """)
         case .unexpected:
             String(localized: "Something went wrong. Try again.")
         }

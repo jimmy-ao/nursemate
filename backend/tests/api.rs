@@ -1508,3 +1508,77 @@ async fn nurses_start_and_leave_practices(pool: PgPool) {
     .await;
     assert_eq!(groups[0]["member_ids"].as_array().unwrap().len(), 1);
 }
+
+#[sqlx::test]
+async fn members_rename_the_practice_and_remove_nurses(pool: PgPool) {
+    let practice = Practice::new(&pool).await;
+    let group = format!("/v1/groups/{}", practice.group);
+    let (status, renamed) = practice
+        .send(
+            Method::PATCH,
+            &group,
+            Some(json!({ "name": " Cabinet Démo Nord " })),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{renamed}");
+    assert_eq!(renamed["name"], "Cabinet Démo Nord");
+    let outsider = Some(practice.outsider.as_str());
+    let body = Some(json!({ "name": "Pris" }));
+    let (status, _) = send(&practice.service, Method::PATCH, &group, outsider, body).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    let sacha = practice.colleague(&pool).await;
+    let sacha_id = practice.me(&sacha).await;
+    let me = practice.me(&practice.token).await;
+    let remove_sacha = format!("{group}/members/{sacha_id}");
+
+    // Sacha's planned cares must be handed over first.
+    let (_, cares) = practice.treatment().await;
+    let batch =
+        json!({ "cares": [care(&sacha_id, "2027-01-04T07:00:00Z", "2027-01-04T07:15:00Z")] });
+    let (status, _) = practice.send(Method::POST, &cares, Some(batch)).await;
+    assert_eq!(status, StatusCode::CREATED);
+    let (status, body) = practice.send(Method::DELETE, &remove_sacha, None).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(body["code"], "nurse_has_planned_cares");
+    sqlx::query("UPDATE cares SET status = 'cancelled'")
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    // Not oneself, and not from outside.
+    let (status, _) = practice
+        .send(Method::DELETE, &format!("{group}/members/{me}"), None)
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    let (status, _) = send(
+        &practice.service,
+        Method::DELETE,
+        &remove_sacha,
+        outsider,
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    let (status, _) = practice.send(Method::DELETE, &remove_sacha, None).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    let (status, _) = send(
+        &practice.service,
+        Method::GET,
+        &practice.patient,
+        Some(&sacha),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let (status, _) = practice.send(Method::DELETE, &remove_sacha, None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    let removals: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM audit_log WHERE action = 'remove_member'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(removals, 2, "one entry for the practice, one for the nurse");
+}
