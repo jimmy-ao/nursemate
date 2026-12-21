@@ -4002,7 +4002,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "`null` removes the number; leaving it out keeps it."
           }
         },
         "additionalProperties": false

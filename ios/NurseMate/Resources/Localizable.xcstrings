@@ -641,6 +641,16 @@
         }
       }
     },
+    "Edit profile": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier le profil"
+          }
+        }
+      }
+    },
     "Edit treatment": {
       "localizations": {
         "fr": {
@@ -867,6 +877,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Important"
+          }
+        }
+      }
+    },
+    "In international format, such as +33 6 12 34 56 78.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au format international, par exemple +33 6 12 34 56 78."
           }
         }
       }
@@ -1287,6 +1307,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Téléphone"
+          }
+        }
+      }
+    },
+    "Phone number": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numéro de téléphone"
           }
         }
       }
@@ -1727,6 +1757,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Date de début"
+          }
+        }
+      }
+    },
+    "Start with + and the country code, such as +33 6 12 34 56 78.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencez par + et l’indicatif du pays, par exemple +33 6 12 34 56 78."
           }
         }
       }
@@ -2187,6 +2227,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vous avez encore des soins planifiés. Confiez-les d’abord à un autre infirmier, ou annulez-les."
+          }
+        }
+      }
+    },
+    "Your base for rounds. Other nurses of your practices can see it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre point de départ pour les tournées. Les autres infirmiers de vos cabinets peuvent la voir."
           }
         }
       }
