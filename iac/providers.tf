@@ -6,9 +6,10 @@ locals {
   }
 }
 
-# All health data stays in Paris (HDS).
+# All health data stays in Ireland (HDS). Paris is not allowed by the
+# organization's Control Tower region guardrail.
 provider "aws" {
-  region = "eu-west-3"
+  region = "eu-west-1"
 
   default_tags {
     tags = local.default_tags
@@ -47,10 +48,10 @@ provider "aws" {
   }
 }
 
-# Backup copies stay in the EEA (Frankfurt).
+# Backup copies stay in the EEA (Stockholm).
 provider "aws" {
   alias  = "backup"
-  region = "eu-central-1"
+  region = "eu-north-1"
 
   default_tags {
     tags = local.default_tags

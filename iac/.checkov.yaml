@@ -4,7 +4,7 @@ skip-check:
   - CKV_AWS_109
   - CKV_AWS_111
   - CKV_AWS_356
-  # Prescription photos are backed up to Frankfurt by AWS Backup instead of
+  # Prescription photos are backed up to Stockholm by AWS Backup instead of
   # replication; the other buckets hold logs or rebuildable files.
   - CKV_AWS_144
   # CloudTrail data events record every access to prescription photos, which

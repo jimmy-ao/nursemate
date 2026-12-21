@@ -45,10 +45,10 @@ with Diagram(
     with Cluster("archnops account"):
         parent_dns = Route53("Route 53\narchnops.com")
 
-    with Cluster("AWS eu-central-1 (Frankfurt), EEA"):
-        frankfurt = Backup("Backup copies\n(encrypted)")
+    with Cluster("AWS eu-north-1 (Stockholm), EEA"):
+        backup_copies = Backup("Backup copies\n(encrypted)")
 
-    with Cluster("AWS eu-west-3 (Paris), HDS v2 certified: all health data stays here, backups in EEA only"):
+    with Cluster("AWS eu-west-1 (Ireland), HDS v2 certified: all health data stays here, backups in EEA only"):
         dns = Route53("Route 53")
         cert = ACM("ACM\n(TLS certificates)")
 
@@ -100,5 +100,5 @@ with Diagram(
     trail >> Edge(label="photo access\n(data events)", style="dotted") >> rx
     backup >> Edge(style="dotted") >> db
     backup >> Edge(style="dotted") >> rx
-    backup >> Edge(label="copy", style="dashed") >> frankfurt
+    backup >> Edge(label="copy", style="dashed") >> backup_copies
     github >> Edge(label="OIDC role:\nwebsite, images", style="dashed") >> site

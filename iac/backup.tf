@@ -1,5 +1,5 @@
-# Daily backups of the database and prescription photos, copied to Frankfurt
-# so a copy stays in the EEA if Paris is lost. Restores must be tested: see
+# Daily backups of the database and prescription photos, copied to Stockholm
+# so a copy stays in the EEA if Ireland is lost. Restores must be tested: see
 # docs/runbooks.
 
 resource "aws_backup_vault" "main" {
@@ -9,7 +9,7 @@ resource "aws_backup_vault" "main" {
 
 resource "aws_kms_key" "backup_copy" {
   provider                = aws.backup
-  description             = "${local.name}: backup copies in Frankfurt"
+  description             = "${local.name}: backup copies in Stockholm"
   enable_key_rotation     = true
   deletion_window_in_days = 30
   # Same as the health data key: IAM policies decide who uses it.

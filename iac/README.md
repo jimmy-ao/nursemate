@@ -1,6 +1,6 @@
 # Infrastructure
 
-Every AWS resource is created and changed here, with Terraform. **Nothing has been applied yet**, and `terraform apply` needs the owner's go ahead. Each environment (`dev`, `prod`) has its own AWS account, in eu-west-3 (Paris).
+Every AWS resource is created and changed here, with Terraform. **Nothing has been applied yet**, and `terraform apply` needs the owner's go ahead. Each environment (`dev`, `prod`) has its own AWS account, in eu-west-1 (Ireland).
 
 | File | What it creates |
 |---|---|
@@ -11,7 +11,7 @@ Every AWS resource is created and changed here, with Terraform. **Nothing has be
 | `database.tf` | RDS PostgreSQL 17, Multi-AZ, encrypted, TLS required, password kept and rotated by RDS in Secrets Manager, logs that never quote statements or row values. |
 | `prescriptions.tf` | The private bucket for prescription photos. |
 | `security.tf` | CloudTrail (every Region, log file validation, and every read and write of a prescription photo), GuardDuty, IAM Access Analyzer. |
-| `backup.tf` | AWS Backup: daily backups of the database and the photos, copied to eu-central-1 (Frankfurt) so a copy stays in the EEA. |
+| `backup.tf` | AWS Backup: daily backups of the database and the photos, copied to eu-north-1 (Stockholm) so a copy stays in the EEA. |
 | `operations.tf` | Alarms and a monthly budget, sent by email. |
 | `github.tf` | A role that GitHub Actions on `main` assumes through OIDC to upload the website and push API images. No access keys. |
 
@@ -34,7 +34,7 @@ Terraform state goes in the shared Archnops state bucket (Shared Services accoun
 1. Write `backend.hcl` (never committed): `bucket = "<shared state bucket>"`, `key = "nursemate/<environment>.tfstate"`, `profile = "Shared-Services/TerraformState"`. Run `terraform init -backend-config=backend.hcl`.
 2. Write `<environment>.tfvars` (never committed): `environment`, `domain_name`, `alert_email`, `api_image_tag`, `parent_domain_name` and `parent_dns_profile`.
 3. Create the zone and its delegation first: `AWS_PROFILE=<NurseMate profile> terraform apply -var-file=<environment>.tfvars -target=aws_route53_record.delegation`. Wait until `dig NS <domain>` shows the zone's `name_servers`, or the certificates can't be validated.
-4. Build and push the API image (`backend/Dockerfile`, linux/arm64) with a new tag, then `terraform plan -var-file=<environment>.tfvars`, review it, and apply it.
+4. Create the image repository (`terraform apply -var-file=<environment>.tfvars -target=aws_ecr_repository.api`), build and push the API image (`backend/Dockerfile`, linux/arm64) with the tag set in `api_image_tag`, then `terraform plan -var-file=<environment>.tfvars`, review it, and apply it.
 5. Confirm the alarm email subscription. Upload `frontend/dist` to the `website_bucket` output and refresh the `website_distribution_id`.
 
 The `dev` environment runs the API with `APP_ENV=development`, so demo sign-in works there with demo data only. `prod` refuses to start until Pro Santé Connect sign-in replaces it.

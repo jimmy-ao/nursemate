@@ -8,9 +8,9 @@ COPY src src
 COPY migrations migrations
 RUN cargo build --locked --release --bin nursemate-api
 
-# RDS certificate authorities for eu-west-3, so the API can verify the database.
+# RDS certificate authorities for eu-west-1, so the API can verify the database.
 FROM debian:trixie-slim AS certificates
-ADD https://truststore.pki.rds.amazonaws.com/eu-west-3/eu-west-3-bundle.pem /rds-ca.pem
+ADD https://truststore.pki.rds.amazonaws.com/eu-west-1/eu-west-1-bundle.pem /rds-ca.pem
 
 # No shell and no package manager, and it runs as a user without privileges.
 FROM gcr.io/distroless/cc-debian13:nonroot
