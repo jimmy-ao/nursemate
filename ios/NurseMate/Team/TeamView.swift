@@ -16,9 +16,12 @@ struct TeamView: View {
                 try await session.call { api, token in
                     async let nurses = api.nurses(token: token)
                     async let groups = api.groups(token: token)
-                    return try await (nurses, groups)
+                    async let myself = api.me(token: token)
+                    return try await Team(nurses: nurses, groups: groups, myID: myself.id)
                 }
-            } content: { nurses, groups in
+            } content: { team in
+                let nurses = team.nurses
+                let groups = team.groups
                 List {
                     Section("Nurses") {
                         ForEach(nurses) { nurse in
@@ -36,7 +39,7 @@ struct TeamView: View {
                     }
                     Section {
                         ForEach(groups) { group in
-                            NavigationLink(value: group) {
+                            NavigationLink(value: PracticeRoute(group: group, team: team)) {
                                 LabeledContent(group.name, value: "\(group.memberIds.count)")
                                     .accessibilityValue(Text("\(group.memberIds.count) nurses"))
                             }
@@ -56,8 +59,8 @@ struct TeamView: View {
                     .navigationTitle(nurse.fullName)
                     .navigationBarTitleDisplayMode(.inline)
             }
-            .navigationDestination(for: PracticeGroup.self) { group in
-                PracticeView(group: group) { changes += 1 }
+            .navigationDestination(for: PracticeRoute.self) { route in
+                PracticeView(group: route.group, team: route.team) { changes += 1 }
             }
             .toolbar {
                 Menu("Add", systemImage: "plus") {
@@ -75,6 +78,18 @@ struct TeamView: View {
             }
         }
     }
+}
+
+/// What the Team tab shows, loaded together.
+struct Team: Hashable, Sendable {
+    let nurses: [Nurse]
+    let groups: [PracticeGroup]
+    let myID: UUID
+}
+
+private struct PracticeRoute: Hashable {
+    let group: PracticeGroup
+    let team: Team
 }
 
 private struct JoinPracticeForm: View {

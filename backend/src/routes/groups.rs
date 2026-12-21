@@ -14,7 +14,7 @@ use crate::{
     audit::{self, Action, Target},
     auth::{CurrentNurse, sha256},
     error::{ApiError, ErrorBody},
-    extract::{ApiJson, PathId},
+    extract::{ApiJson, PathId, PathIds},
     validate,
 };
 
@@ -41,6 +41,12 @@ pub struct Invite {
     pub code: String,
     #[serde(with = "time::serde::rfc3339")]
     pub expires_at: OffsetDateTime,
+}
+
+#[derive(Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub struct GroupChanges {
+    pub name: String,
 }
 
 #[derive(Deserialize, ToSchema)]
@@ -108,6 +114,46 @@ pub async fn create(
     let created = find(&mut transaction, id).await?;
     transaction.commit().await?;
     Ok((StatusCode::CREATED, Json(created)))
+}
+
+/// Rename a practice. Any member can.
+#[utoipa::path(patch, path = "/v1/groups/{id}", tag = "groups",
+    security(("session" = [])), params(("id" = Uuid, Path)),
+    request_body = GroupChanges,
+    responses(
+        (status = 200, body = Group),
+        (status = 401, body = ErrorBody),
+        (status = 404, body = ErrorBody),
+        (status = 422, body = ErrorBody),
+    ))]
+pub async fn update(
+    State(state): State<AppState>,
+    nurse: CurrentNurse,
+    PathId(group_id): PathId,
+    ApiJson(changes): ApiJson<GroupChanges>,
+) -> Result<Json<Group>, ApiError> {
+    validate::required(&changes.name, 200, "Give the practice a name.")?;
+    let mut transaction = state.pool.begin().await?;
+    lock_membership(&mut transaction, &nurse, group_id).await?;
+    sqlx::query(
+        "UPDATE practice_groups SET name = trim($3), updated_at = now(), updated_by = $1
+         WHERE id = $2",
+    )
+    .bind(nurse.id)
+    .bind(group_id)
+    .bind(&changes.name)
+    .execute(&mut *transaction)
+    .await?;
+    audit::record(
+        &mut transaction,
+        &nurse,
+        Action::Update,
+        Target::Group(group_id),
+    )
+    .await?;
+    let group = find(&mut transaction, group_id).await?;
+    transaction.commit().await?;
+    Ok(Json(group))
 }
 
 /// A code a colleague can use once, within 48 hours, to join the practice.
@@ -290,6 +336,62 @@ pub async fn leave(
         Target::Group(group_id),
     )
     .await?;
+    transaction.commit().await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// Take another nurse out of the practice, for example one who has stopped
+/// working with it. Any member can; refused while that nurse has planned
+/// cares for its patients, so none is left without a nurse.
+#[utoipa::path(delete, path = "/v1/groups/{id}/members/{nurse_id}", tag = "groups",
+    security(("session" = [])), params(("id" = Uuid, Path), ("nurse_id" = Uuid, Path)),
+    responses(
+        (status = 204, description = "No longer a member."),
+        (status = 401, body = ErrorBody),
+        (status = 404, body = ErrorBody, description = "Not a practice of yours, or not a member of it."),
+        (status = 409, body = ErrorBody, description = "Code `nurse_has_planned_cares`."),
+        (status = 422, body = ErrorBody, description = "To take yourself out, leave the practice."),
+    ))]
+pub async fn remove_member(
+    State(state): State<AppState>,
+    nurse: CurrentNurse,
+    PathIds(group_id, member_id): PathIds,
+) -> Result<StatusCode, ApiError> {
+    if member_id == nurse.id {
+        return Err(ApiError::Validation(
+            "To take yourself out, leave the practice.",
+        ));
+    }
+    let mut transaction = state.pool.begin().await?;
+    lock_membership(&mut transaction, &nurse, group_id).await?;
+    let planned_cares: Option<bool> = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM cares c JOIN patients p ON p.id = c.patient_id
+                        WHERE c.nurse_id = m.nurse_id AND p.group_id = m.group_id
+                          AND c.status = 'planned' AND c.ends_at > now())
+         FROM group_members m WHERE m.group_id = $1 AND m.nurse_id = $2",
+    )
+    .bind(group_id)
+    .bind(member_id)
+    .fetch_optional(&mut *transaction)
+    .await?;
+    match planned_cares {
+        None => return Err(ApiError::NotFound),
+        Some(true) => {
+            return Err(ApiError::Refused {
+                code: "nurse_has_planned_cares",
+                message: "This nurse still has planned cares here. Give them to another nurse, or cancel them, first.",
+            });
+        }
+        Some(false) => {}
+    }
+    sqlx::query("DELETE FROM group_members WHERE group_id = $1 AND nurse_id = $2")
+        .bind(group_id)
+        .bind(member_id)
+        .execute(&mut *transaction)
+        .await?;
+    for target in [Target::Group(group_id), Target::Nurse(member_id)] {
+        audit::record(&mut transaction, &nurse, Action::RemoveMember, target).await?;
+    }
     transaction.commit().await?;
     Ok(StatusCode::NO_CONTENT)
 }

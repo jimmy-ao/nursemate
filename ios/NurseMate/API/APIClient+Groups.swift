@@ -20,6 +20,14 @@ extension APIClient {
         try decode(await send("POST", "v1/invites/accept", token: token, body: encode(["code": code])))
     }
 
+    func rename(_ groupID: UUID, to name: String, token: String) async throws -> PracticeGroup {
+        try decode(await send("PATCH", "v1/groups/\(groupID)", token: token, body: encode(["name": name])))
+    }
+
+    func remove(_ nurseID: UUID, from groupID: UUID, token: String) async throws {
+        _ = try await send("DELETE", "v1/groups/\(groupID)/members/\(nurseID)", token: token)
+    }
+
     func leave(_ groupID: UUID, token: String) async throws {
         _ = try await send("POST", "v1/groups/\(groupID)/leave", token: token)
     }

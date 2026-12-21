@@ -28,6 +28,8 @@ use crate::routes::{
         groups::invite,
         groups::accept,
         groups::leave,
+        groups::update,
+        groups::remove_member,
         patients::list,
         patients::create,
         patients::show,

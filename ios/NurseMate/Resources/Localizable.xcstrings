@@ -1471,12 +1471,52 @@
         }
       }
     },
+    "Remove %@ from %@? They will no longer see its patients.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer %1$@ de %2$@ ? Cette personne ne verra plus ses patients."
+          }
+        }
+      }
+    },
+    "Remove from practice": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer du cabinet"
+          }
+        }
+      }
+    },
     "Remove this from the patient’s record?": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Retirer cette information du dossier du patient ?"
+          }
+        }
+      }
+    },
+    "Rename": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renommer"
+          }
+        }
+      }
+    },
+    "Rename practice": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renommer le cabinet"
           }
         }
       }
@@ -1831,6 +1871,16 @@
         }
       }
     },
+    "This nurse still has planned cares here. Give them to another nurse, or cancel them, first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet infirmier a encore des soins prévus ici. Confiez-les à un autre infirmier, ou annulez-les, d’abord."
+          }
+        }
+      }
+    },
     "This photo can’t be used. Try another one.": {
       "localizations": {
         "fr": {
@@ -2067,6 +2117,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Écrire une transmission"
+          }
+        }
+      }
+    },
+    "You": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous"
           }
         }
       }
