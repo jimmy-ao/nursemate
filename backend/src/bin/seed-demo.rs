@@ -96,7 +96,67 @@ async fn main() -> Result<(), Box<dyn Error>> {
     .bind(NURSES[0].3)
     .execute(&mut *transaction)
     .await?;
+    // Treatments around today, so the calendars have something to show.
+    sqlx::query(
+        "INSERT INTO treatments (id, patient_id, type, action, duration_minutes, start_date,
+                                 end_date, recurrence, created_by, updated_by)
+         SELECT t.id, t.patient_id, t.type, t.action, t.minutes, current_date + t.first,
+                current_date + t.last, t.recurrence::jsonb, n.id, n.id
+         FROM nurses n, (VALUES
+             ('00000000-0000-0000-0000-0000000000b1'::uuid,
+              '00000000-0000-0000-0000-0000000000a1'::uuid, 'injection',
+              'Injection sous-cutanée (traitement de démonstration)', 15, -3, 10,
+              '{\"times\": [\"08:00\", \"19:00\"], \"every_days\": 1}'),
+             ('00000000-0000-0000-0000-0000000000b2'::uuid,
+              '00000000-0000-0000-0000-0000000000a2'::uuid, 'dressing',
+              'Pansement simple (soin de démonstration)', 30, -2, 14,
+              '{\"times\": [\"10:00\"], \"every_days\": 2}'),
+             ('00000000-0000-0000-0000-0000000000b3'::uuid,
+              '00000000-0000-0000-0000-0000000000a2'::uuid, 'medication',
+              'Perfusion continue à domicile, surveillance (démonstration)', 60, 1, 3, NULL)
+         ) AS t (id, patient_id, type, action, minutes, first, last, recurrence)
+         WHERE n.email = $1
+         ON CONFLICT (id) DO NOTHING",
+    )
+    .bind(NURSES[0].3)
+    .execute(&mut *transaction)
+    .await?;
+    sqlx::query(
+        "INSERT INTO cares (treatment_id, patient_id, nurse_id, starts_at, ends_at,
+                            created_by, updated_by)
+         SELECT c.treatment_id, t.patient_id, n.id, c.starts_at, c.ends_at, n.id, n.id
+         FROM (
+             SELECT t.id AS treatment_id, s.starts_at,
+                    s.starts_at + make_interval(mins => t.duration_minutes) AS ends_at,
+                    (ARRAY[$1, $2])[1 + (row_number() OVER (ORDER BY s.starts_at))::int % 2]
+                        AS email
+             FROM treatments t,
+                  LATERAL (SELECT ((day::date + time::time) AT TIME ZONE 'Europe/Paris') AS starts_at
+                           FROM generate_series(t.start_date, t.end_date,
+                                    make_interval(days => (t.recurrence ->> 'every_days')::int))
+                                AS day,
+                                jsonb_array_elements_text(t.recurrence -> 'times') AS time
+                  ) s
+             WHERE t.id IN ('00000000-0000-0000-0000-0000000000b1',
+                            '00000000-0000-0000-0000-0000000000b2')
+             UNION ALL
+             -- One care that spans several days, to show its first and last day.
+             SELECT t.id, (t.start_date + time '09:00') AT TIME ZONE 'Europe/Paris',
+                    (t.end_date + time '18:00') AT TIME ZONE 'Europe/Paris', $1
+             FROM treatments t WHERE t.id = '00000000-0000-0000-0000-0000000000b3'
+         ) c
+         JOIN treatments t ON t.id = c.treatment_id
+         JOIN nurses n ON n.email = c.email
+         WHERE NOT EXISTS (SELECT 1 FROM cares WHERE treatment_id = c.treatment_id)",
+    )
+    .bind(NURSES[0].3)
+    .bind(NURSES[1].3)
+    .execute(&mut *transaction)
+    .await?;
     transaction.commit().await?;
-    println!("Seeded {} demo nurses and 2 demo patients", NURSES.len());
+    println!(
+        "Seeded {} demo nurses, 2 demo patients and their treatments",
+        NURSES.len()
+    );
     Ok(())
 }

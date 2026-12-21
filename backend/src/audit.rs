@@ -47,6 +47,16 @@ pub enum Target {
         id: Uuid,
         patient_id: Uuid,
     },
+    /// The patient's treatments as a whole.
+    Treatments(Uuid),
+    Treatment {
+        id: Uuid,
+        patient_id: Uuid,
+    },
+    Care {
+        id: Uuid,
+        patient_id: Uuid,
+    },
 }
 
 impl Target {
@@ -56,6 +66,9 @@ impl Target {
             Self::Patient(id) => ("patient", id, Some(id)),
             Self::Health(id) => ("health", id, Some(id)),
             Self::HealthItem { id, patient_id } => ("health_item", id, Some(patient_id)),
+            Self::Treatments(id) => ("treatments", id, Some(id)),
+            Self::Treatment { id, patient_id } => ("treatment", id, Some(patient_id)),
+            Self::Care { id, patient_id } => ("care", id, Some(patient_id)),
         }
     }
 }

@@ -1,9 +1,11 @@
+pub mod cares;
 pub mod groups;
 pub mod health;
 pub mod health_records;
 pub mod nurses;
 pub mod patients;
 pub mod session;
+pub mod treatments;
 
 use axum::{
     Router,
@@ -31,6 +33,17 @@ pub fn router() -> Router<AppState> {
         )
         .route("/v1/patients/{id}/archive", post(patients::archive))
         .route("/v1/patients/{id}/restore", post(patients::restore))
+        .route(
+            "/v1/patients/{id}/treatments",
+            get(treatments::list).post(treatments::create),
+        )
+        .route(
+            "/v1/treatments/{id}",
+            get(treatments::show).put(treatments::update),
+        )
+        .route("/v1/treatments/{id}/cares", post(cares::schedule))
+        .route("/v1/cares", get(cares::calendar))
+        .route("/v1/cares/{id}", put(cares::update))
         .route("/v1/patients/{id}/health", get(health_records::show))
         .route(
             "/v1/patients/{id}/health/contacts",

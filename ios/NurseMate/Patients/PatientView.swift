@@ -43,6 +43,11 @@ struct PatientView: View {
                 } label: {
                     Label("Health information", systemImage: "heart.text.square")
                 }
+                NavigationLink {
+                    TreatmentsView(patientID: patient.id)
+                } label: {
+                    Label("Treatments and cares", systemImage: "cross.case")
+                }
             } footer: {
                 Text("Each time you open a patient’s record, it is logged.")
             }

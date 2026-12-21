@@ -34,6 +34,203 @@
         }
       }
     },
+    "/v1/cares": {
+      "get": {
+        "tags": [
+          "cares"
+        ],
+        "summary": "Cares of the signed-in nurse's groups in a period: the group calendar, or\nwith `nurse_id` a personal one.",
+        "operationId": "calendar",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Cares that end after this time.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Cares that start before this time. At most 62 days after `from`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "nurse_id",
+            "in": "query",
+            "description": "Only this nurse's cares. Leave out for the whole group.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "treatment_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Care"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/cares/{id}": {
+      "put": {
+        "tags": [
+          "cares"
+        ],
+        "summary": "Move, reassign or record the outcome of a care. The earlier version is kept.",
+        "operationId": "update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CareUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Care"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Changed by someone else since",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/v1/groups": {
       "get": {
         "tags": [
@@ -999,6 +1196,143 @@
         ]
       }
     },
+    "/v1/patients/{id}/treatments": {
+      "get": {
+        "tags": [
+          "treatments"
+        ],
+        "summary": "A patient's treatments, newest first.",
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Treatment"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "treatments"
+        ],
+        "summary": "Add a treatment to a patient.",
+        "operationId": "create",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TreatmentPlan"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Treatment"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/v1/session": {
       "post": {
         "tags": [
@@ -1070,6 +1404,236 @@
           }
         ]
       }
+    },
+    "/v1/treatments/{id}": {
+      "get": {
+        "tags": [
+          "treatments"
+        ],
+        "summary": "One treatment.",
+        "operationId": "show",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Treatment"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "treatments"
+        ],
+        "summary": "Change a treatment, for example to set its end. The earlier version is kept.\nExisting cares must still fit within its dates.",
+        "operationId": "update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TreatmentUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Treatment"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Changed by someone else since",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/treatments/{id}/cares": {
+      "post": {
+        "tags": [
+          "cares"
+        ],
+        "summary": "Schedule cares for a treatment.",
+        "operationId": "schedule",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewCares"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Care"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A care is outside the treatment dates, or its nurse is not in the group",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1095,6 +1659,74 @@
           }
         },
         "additionalProperties": false
+      },
+      "Care": {
+        "type": "object",
+        "description": "One scheduled care, with just enough about the patient to plan the round.",
+        "required": [
+          "id",
+          "version",
+          "treatment_id",
+          "nurse_id",
+          "starts_at",
+          "ends_at",
+          "status",
+          "treatment_type",
+          "action",
+          "patient"
+        ],
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "done_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Always after `starts_at`. A care can last several days."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nurse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient": {
+            "$ref": "#/components/schemas/CarePatient"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CareStatus"
+          },
+          "treatment_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "treatment_type": {
+            "$ref": "#/components/schemas/TreatmentType"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       },
       "CareContacts": {
         "type": "object",
@@ -1148,6 +1780,91 @@
             }
           }
         ]
+      },
+      "CarePatient": {
+        "type": "object",
+        "required": [
+          "id",
+          "first_name",
+          "last_name",
+          "street",
+          "postal_code",
+          "city",
+          "country"
+        ],
+        "properties": {
+          "city": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "first_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "last_name": {
+            "type": "string"
+          },
+          "postal_code": {
+            "type": "string"
+          },
+          "street": {
+            "type": "string"
+          }
+        }
+      },
+      "CareStatus": {
+        "type": "string",
+        "enum": [
+          "planned",
+          "done",
+          "missed",
+          "cancelled"
+        ]
+      },
+      "CareUpdate": {
+        "type": "object",
+        "required": [
+          "version",
+          "starts_at",
+          "ends_at",
+          "nurse_id",
+          "status"
+        ],
+        "properties": {
+          "ends_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What was done, or why it was not."
+          },
+          "nurse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CareStatus"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The version this change is based on."
+          }
+        },
+        "additionalProperties": false
       },
       "Condition": {
         "type": "object",
@@ -1479,6 +2196,46 @@
         },
         "additionalProperties": false
       },
+      "NewCare": {
+        "type": "object",
+        "required": [
+          "starts_at",
+          "ends_at",
+          "nurse_id"
+        ],
+        "properties": {
+          "ends_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "nurse_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A nurse of the patient's group."
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NewCares": {
+        "type": "object",
+        "required": [
+          "cares"
+        ],
+        "properties": {
+          "cares": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NewCare"
+            },
+            "description": "Up to 200 cares at once."
+          }
+        },
+        "additionalProperties": false
+      },
       "NewPatient": {
         "allOf": [
           {
@@ -1680,6 +2437,34 @@
           }
         ]
       },
+      "Recurrence": {
+        "type": "object",
+        "description": "When care happens, in the practice's local time.",
+        "required": [
+          "times",
+          "every_days"
+        ],
+        "properties": {
+          "every_days": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1 for every day, 2 for every other day, and so on.",
+            "minimum": 0
+          },
+          "times": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Local times of day, such as \"08:00\".",
+            "example": [
+              "08:00",
+              "19:00"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "Session": {
         "type": "object",
         "required": [
@@ -1703,6 +2488,111 @@
           "mild",
           "moderate",
           "severe"
+        ]
+      },
+      "Treatment": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TreatmentPlan"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "patient_id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "patient_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "version": {
+                "type": "integer",
+                "format": "int32",
+                "description": "Send back with a change. A change made from an old version is refused."
+              }
+            }
+          }
+        ]
+      },
+      "TreatmentPlan": {
+        "type": "object",
+        "required": [
+          "type",
+          "action",
+          "duration_minutes",
+          "start_date"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "What the nurse must do."
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Default length of one care, used to propose its end."
+          },
+          "end_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Leave out while the treatment has no planned end."
+          },
+          "recurrence": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Recurrence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "type": {
+            "$ref": "#/components/schemas/TreatmentType"
+          }
+        }
+      },
+      "TreatmentType": {
+        "type": "string",
+        "enum": [
+          "injection",
+          "dressing",
+          "medication",
+          "vitals_check",
+          "other"
+        ]
+      },
+      "TreatmentUpdate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TreatmentPlan"
+          },
+          {
+            "type": "object",
+            "required": [
+              "version"
+            ],
+            "properties": {
+              "version": {
+                "type": "integer",
+                "format": "int32",
+                "description": "The version this change is based on."
+              }
+            }
+          }
         ]
       },
       "UpdateNurse": {

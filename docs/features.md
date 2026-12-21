@@ -1,6 +1,6 @@
 # NurseMate features and data model
 
-Status: agreed scope (2026-12-20). Built so far: demo sign-in, viewing nurses and groups, patients with their health information, and the audit log. Open questions are listed at the end.
+Status: agreed scope (2026-12-20). Built so far: demo sign-in, viewing nurses and groups, patients with their health information, treatments, scheduling cares, the personal and group calendars, and the audit log. Open questions are listed at the end.
 
 NurseMate is for **self-employed (independent) nurses who give care at patients' homes**, working alone or as a group of nurses sharing patients.
 
@@ -54,10 +54,13 @@ Field lists may later use standard codes (for example SNOMED CT or ATC), but pla
 |---|---|---|
 | `patient_id` | reference | the patient receiving it |
 | `type` | enum or string | for example injection, dressing, medication, vitals check |
-| `duration` | duration | default length of one care; used to pre-fill a care's end |
+| `duration_minutes` | integer | default length of one care (1 minute to 24 hours); used to pre-fill a care's end |
 | `action` | text | what the nurse must do |
 | `start_date` / `end_date` | date | period the treatment runs |
-| `recurrence` | rule | how often care happens (for example daily at 08:00), used to generate cares |
+| `recurrence` | rule, optional | times of day in the practice's local time and a step in days, for example `{"times": ["08:00", "19:00"], "every_days": 1}`; the app uses it to propose cares |
+| `version` | integer | goes up with each change; a change based on an older version is refused |
+
+Changing a treatment's dates is refused while some of its cares (other than cancelled ones) would fall outside them. Each earlier version is kept in `record_history`.
 
 ### Prescription
 
@@ -109,9 +112,10 @@ A care is one scheduled session of a treatment for a patient. It is what both ca
 | `end` | timestamp, **required** | must be after `start`; pre-filled as `start` + the treatment's duration, and the nurse can change it |
 | `nurse_id` | reference, required | assigned nurse |
 | `status` | enum | planned, done, missed, cancelled |
-| `done_at`, `note` | nullable | filled when the nurse completes the care |
+| `done_at`, `note` | nullable | `done_at` is set by the server when the status becomes done; the note says what was done or why not |
+| `version` | integer | as for treatments |
 
-Validation (API and database): a care without `treatment_id`, `start` or `end` is rejected, and `end > start` is enforced with a check constraint. A care's start and end fall within its treatment's `start_date` and `end_date`.
+Validation (API and database): a care without `treatment_id`, `start` or `end` is rejected, and `end > start` is enforced with a check constraint. A care's start and end fall within its treatment's `start_date` and `end_date`, in the practice's time zone (`practice_groups.time_zone`, Europe/Paris by default), a care lasts at most 31 days, and its nurse must belong to the patient's group. A database trigger enforces these whoever writes the care. Cares are never deleted: a care that won't happen is cancelled, and every earlier version is kept in `record_history`.
 
 Relations: a patient has many treatments, prescriptions and handover notes; a treatment has many cares; a nurse is assigned many cares.
 
@@ -120,6 +124,8 @@ Relations: a patient has many treatments, prescriptions and handover notes; a tr
 - **Group calendar**: every care for every nurse, coloured by nurse, filterable by nurse, patient and location.
 - **Personal calendar**: the cares where `nurse_id` is the signed-in nurse, in round order. This is the iOS app's home screen, with a button that opens the patient's address in Maps.
 - **First and last day of a care stand out** in both calendars. When a care spans several days, its first day and its last day are drawn differently from the days in between: a "Start" marker and a solid left edge on the first day, an "End" marker and a solid right edge on the last day, and a lighter fill for the days between. A care that starts and ends on the same day shows both markers. Markers use an icon and a text label as well as colour, so they stay clear with VoiceOver and for colour-blind users.
+- Built so far: the personal calendar is the first tab of the iOS app, a week at a time, with a switch to the group calendar, which names each care's nurse. Not yet built: colouring and filtering by nurse, patient and location, and round order.
+- The API returns at most 62 days of cares per request, and logs which patients' cares were listed.
 - Calendars show the minimum patient data needed (name, location, action). Full health information opens only on demand, and that access is logged.
 
 ## Data protection
