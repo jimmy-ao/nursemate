@@ -70,12 +70,24 @@ struct APIClient: Sendable {
     func encode(_ value: some Encodable) throws -> Data {
         let encoder = JSONEncoder()
         encoder.keyEncodingStrategy = .convertToSnakeCase
+        encoder.dateEncodingStrategy = .iso8601
         return try encoder.encode(value)
     }
 
     func decode<Value: Decodable>(_ data: Data) throws -> Value {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
+        decoder.dateDecodingStrategy = .custom { decoder in
+            let container = try decoder.singleValueContainer()
+            let text = try container.decode(String.self)
+            // The API leaves out fractions of a second when there are none.
+            guard let date = (try? Date(text, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true)))
+                ?? (try? Date(text, strategy: .iso8601))
+            else {
+                throw DecodingError.dataCorruptedError(in: container, debugDescription: "Not a date")
+            }
+            return date
+        }
         do {
             return try decoder.decode(Value.self, from: data)
         } catch {

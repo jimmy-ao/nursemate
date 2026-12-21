@@ -5,7 +5,7 @@ use utoipa::{
     openapi::security::{HttpAuthScheme, HttpBuilder, SecurityScheme},
 };
 
-use crate::routes::{groups, health, health_records, nurses, patients, session};
+use crate::routes::{cares, groups, health, health_records, nurses, patients, session, treatments};
 
 #[derive(OpenApi)]
 #[openapi(
@@ -31,6 +31,13 @@ use crate::routes::{groups, health, health_records, nurses, patients, session};
         health_records::add_item,
         health_records::update_item,
         health_records::remove_item,
+        treatments::list,
+        treatments::create,
+        treatments::show,
+        treatments::update,
+        cares::calendar,
+        cares::schedule,
+        cares::update,
     ),
     modifiers(&SessionSecurity)
 )]

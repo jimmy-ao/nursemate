@@ -1,12 +1,52 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ to %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du %1$@ au %2$@"
+          }
+        }
+      }
+    },
     "%@, %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@: %lld cares.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : %2$lld soins."
+          }
+        }
+      }
+    },
+    "%lld cares: schedule %lld at most at once.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld soins : planifiez-en %2$lld au maximum à la fois."
+          }
+        }
+      }
+    },
+    "A care can last several days, such as a continuous infusion.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un soin peut durer plusieurs jours, comme une perfusion continue."
           }
         }
       }
@@ -21,6 +61,16 @@
         }
       }
     },
+    "Action to perform": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acte à réaliser"
+          }
+        }
+      }
+    },
     "Add": {
       "localizations": {
         "fr": {
@@ -31,12 +81,42 @@
         }
       }
     },
+    "Add a time": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un horaire"
+          }
+        }
+      }
+    },
     "Add patient": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ajouter un patient"
+          }
+        }
+      }
+    },
+    "Add the treatments on the patient’s prescription, then schedule their cares.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez les traitements de l’ordonnance du patient, puis planifiez leurs soins."
+          }
+        }
+      }
+    },
+    "Add treatment": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un traitement"
           }
         }
       }
@@ -57,6 +137,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Âge"
+          }
+        }
+      }
+    },
+    "All day": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toute la journée"
           }
         }
       }
@@ -111,12 +201,32 @@
         }
       }
     },
+    "As written on the prescription. Demo version: do not enter any real patient data.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tel qu’écrit sur l’ordonnance. Version de démonstration : ne saisissez aucune donnée réelle de patient."
+          }
+        }
+      }
+    },
     "Birth date": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Date de naissance"
+          }
+        }
+      }
+    },
+    "Calendar": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planning"
           }
         }
       }
@@ -131,6 +241,16 @@
         }
       }
     },
+    "Cancelled": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulé"
+          }
+        }
+      }
+    },
     "Can’t reach NurseMate. Check your connection and try again.": {
       "localizations": {
         "fr": {
@@ -141,12 +261,32 @@
         }
       }
     },
+    "Care": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soin"
+          }
+        }
+      }
+    },
     "City": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ville"
+          }
+        }
+      }
+    },
+    "Coming cares": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soins à venir"
           }
         }
       }
@@ -191,6 +331,16 @@
         }
       }
     },
+    "Continues": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se poursuit"
+          }
+        }
+      }
+    },
     "Couldn’t load": {
       "localizations": {
         "fr": {
@@ -211,6 +361,16 @@
         }
       }
     },
+    "Dates": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dates"
+          }
+        }
+      }
+    },
     "Demo version: do not enter any real patient data.": {
       "localizations": {
         "fr": {
@@ -221,12 +381,42 @@
         }
       }
     },
+    "Done": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fait"
+          }
+        }
+      }
+    },
     "Dosage": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Dosage"
+          }
+        }
+      }
+    },
+    "Dressing": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pansement"
+          }
+        }
+      }
+    },
+    "Each care lasts": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durée d’un soin"
           }
         }
       }
@@ -271,6 +461,16 @@
         }
       }
     },
+    "Edit treatment": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier le traitement"
+          }
+        }
+      }
+    },
     "Email": {
       "localizations": {
         "fr": {
@@ -291,12 +491,72 @@
         }
       }
     },
+    "End": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fin"
+          }
+        }
+      }
+    },
     "End date": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Date de fin"
+          }
+        }
+      }
+    },
+    "Every %lld days": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les %lld jours"
+          }
+        }
+      }
+    },
+    "Every %lld days at %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les %1$lld jours à %2$@"
+          }
+        }
+      }
+    },
+    "Every day": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les jours"
+          }
+        }
+      }
+    },
+    "Every day at %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les jours à %@"
+          }
+        }
+      }
+    },
+    "First day": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premier jour"
           }
         }
       }
@@ -317,6 +577,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fréquence"
+          }
+        }
+      }
+    },
+    "From": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du"
+          }
+        }
+      }
+    },
+    "From %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À partir de %@"
           }
         }
       }
@@ -351,12 +631,42 @@
         }
       }
     },
+    "Group calendar": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planning du cabinet"
+          }
+        }
+      }
+    },
     "Health information": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Informations de santé"
+          }
+        }
+      }
+    },
+    "Injection": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Injection"
+          }
+        }
+      }
+    },
+    "Last day": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernier jour"
           }
         }
       }
@@ -401,12 +711,42 @@
         }
       }
     },
+    "Mine": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les miens"
+          }
+        }
+      }
+    },
+    "Missed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manqué"
+          }
+        }
+      }
+    },
     "Moderate": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Modérée"
+          }
+        }
+      }
+    },
+    "My cares": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes soins"
           }
         }
       }
@@ -421,6 +761,16 @@
         }
       }
     },
+    "Next week": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaine suivante"
+          }
+        }
+      }
+    },
     "No archived patients": {
       "localizations": {
         "fr": {
@@ -431,12 +781,52 @@
         }
       }
     },
+    "No care": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun soin"
+          }
+        }
+      }
+    },
+    "No cares scheduled in the next 60 days.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun soin planifié dans les 60 prochains jours."
+          }
+        }
+      }
+    },
     "No patients yet": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Aucun patient pour l’instant"
+          }
+        }
+      }
+    },
+    "No treatments yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun traitement"
+          }
+        }
+      }
+    },
+    "Note": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note"
           }
         }
       }
@@ -461,6 +851,16 @@
         }
       }
     },
+    "Nurse": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Infirmier ou infirmière"
+          }
+        }
+      }
+    },
     "NurseMate": {
       "localizations": {
         "fr": {
@@ -477,6 +877,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir dans Plans"
+          }
+        }
+      }
+    },
+    "Other care": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autre soin"
           }
         }
       }
@@ -511,6 +921,26 @@
         }
       }
     },
+    "Planned": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prévu"
+          }
+        }
+      }
+    },
+    "Planned end": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fin prévue"
+          }
+        }
+      }
+    },
     "Postal code": {
       "localizations": {
         "fr": {
@@ -541,22 +971,22 @@
         }
       }
     },
+    "Previous week": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaine précédente"
+          }
+        }
+      }
+    },
     "Profile": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Profil"
-          }
-        }
-      }
-    },
-    "RPPS number": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Numéro RPPS"
           }
         }
       }
@@ -601,6 +1031,16 @@
         }
       }
     },
+    "Repeats": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se répète"
+          }
+        }
+      }
+    },
     "Restore patient": {
       "localizations": {
         "fr": {
@@ -611,12 +1051,52 @@
         }
       }
     },
+    "Rhythm": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rythme"
+          }
+        }
+      }
+    },
+    "RPPS number": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numéro RPPS"
+          }
+        }
+      }
+    },
     "Save": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Enregistrer"
+          }
+        }
+      }
+    },
+    "Schedule": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planning"
+          }
+        }
+      }
+    },
+    "Schedule cares": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planifier des soins"
           }
         }
       }
@@ -711,12 +1191,32 @@
         }
       }
     },
+    "Start": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Début"
+          }
+        }
+      }
+    },
     "Start date": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Date de début"
+          }
+        }
+      }
+    },
+    "Status": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statut"
           }
         }
       }
@@ -811,12 +1311,82 @@
         }
       }
     },
+    "This week": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette semaine"
+          }
+        }
+      }
+    },
+    "Through": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au"
+          }
+        }
+      }
+    },
+    "Time %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horaire %lld"
+          }
+        }
+      }
+    },
+    "Today": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd’hui"
+          }
+        }
+      }
+    },
     "Too many attempts. Try again in a few minutes.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Trop de tentatives. Réessayez dans quelques minutes."
+          }
+        }
+      }
+    },
+    "Treatment": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traitement"
+          }
+        }
+      }
+    },
+    "Treatments": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traitements"
+          }
+        }
+      }
+    },
+    "Treatments and cares": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traitements et soins"
           }
         }
       }
@@ -831,12 +1401,52 @@
         }
       }
     },
+    "Type": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
+          }
+        }
+      }
+    },
     "Until %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Jusqu’au %@"
+          }
+        }
+      }
+    },
+    "Used to propose cares when you schedule them.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sert à proposer les soins quand vous les planifiez."
+          }
+        }
+      }
+    },
+    "Vitals check": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surveillance des constantes"
+          }
+        }
+      }
+    },
+    "What was done, or why it was not. Demo version: do not enter any real patient data.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui a été fait, ou pourquoi cela ne l’a pas été. Version de démonstration : ne saisissez aucune donnée réelle de patient."
           }
         }
       }

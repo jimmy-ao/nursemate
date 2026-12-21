@@ -119,6 +119,10 @@ async fn every_private_route_needs_a_session(pool: PgPool) {
         (Method::GET, "/v1/groups"),
         (Method::GET, "/v1/patients"),
         (Method::POST, "/v1/patients"),
+        (
+            Method::GET,
+            "/v1/cares?from=2027-01-01T00:00:00Z&to=2027-01-02T00:00:00Z",
+        ),
         (Method::GET, patient.as_str()),
         (Method::PUT, patient.as_str()),
         (Method::POST, &format!("{patient}/archive")),
@@ -603,4 +607,227 @@ fn the_committed_contract_is_current() {
         serde_json::to_value(ApiDoc::openapi()).unwrap(),
         "run: cargo run --bin openapi > openapi.json"
     );
+}
+
+impl Practice {
+    async fn me(&self, token: &str) -> String {
+        let (_, me) = send(&self.service, Method::GET, "/v1/me", Some(token), None).await;
+        me["id"].as_str().unwrap().to_owned()
+    }
+
+    /// A week-long treatment, and the path of its cares.
+    async fn treatment(&self) -> (String, String) {
+        let plan = json!({
+            "type": "injection",
+            "action": "Injection sous-cutanée, flacon de démonstration",
+            "duration_minutes": 15,
+            "start_date": "2027-01-04",
+            "end_date": "2027-01-10",
+            "recurrence": { "times": ["08:00", "19:00"], "every_days": 1 },
+        });
+        let (status, treatment) = self
+            .send(
+                Method::POST,
+                &format!("{}/treatments", self.patient),
+                Some(plan),
+            )
+            .await;
+        assert_eq!(status, StatusCode::CREATED, "{treatment}");
+        let id = treatment["id"].as_str().unwrap();
+        (
+            format!("/v1/treatments/{id}"),
+            format!("/v1/treatments/{id}/cares"),
+        )
+    }
+}
+
+fn care(nurse: &str, starts_at: &str, ends_at: &str) -> Value {
+    json!({ "nurse_id": nurse, "starts_at": starts_at, "ends_at": ends_at })
+}
+
+const JANUARY: &str = "/v1/cares?from=2027-01-01T00:00:00Z&to=2027-02-01T00:00:00Z";
+
+#[sqlx::test]
+async fn cares_are_scheduled_within_their_treatment(pool: PgPool) {
+    let practice = Practice::new(&pool).await;
+    let me = practice.me(&practice.token).await;
+    let (treatment, cares) = practice.treatment().await;
+
+    let batch = json!({ "cares": [
+        care(&me, "2027-01-04T07:00:00Z", "2027-01-04T07:15:00Z"),
+        // Overnight watch over several days.
+        care(&me, "2027-01-05T20:00:00Z", "2027-01-07T08:00:00Z"),
+    ]});
+    let (status, created) = practice.send(Method::POST, &cares, Some(batch)).await;
+    assert_eq!(status, StatusCode::CREATED, "{created}");
+    assert_eq!(created.as_array().unwrap().len(), 2);
+    assert_eq!(created[0]["status"], "planned");
+    assert_eq!(created[0]["treatment_type"], "injection");
+    assert_eq!(created[0]["patient"]["last_name"], "Fictif");
+
+    let (_, group) = practice.send(Method::GET, JANUARY, None).await;
+    assert_eq!(group.as_array().unwrap().len(), 2);
+    let (_, mine) = practice
+        .send(Method::GET, &format!("{JANUARY}&nurse_id={me}"), None)
+        .await;
+    assert_eq!(mine.as_array().unwrap().len(), 2);
+    let (_, nobody) = practice
+        .send(
+            Method::GET,
+            &format!("{JANUARY}&nurse_id={}", Uuid::new_v4()),
+            None,
+        )
+        .await;
+    assert_eq!(nobody, json!([]));
+    // A care that started the day before still shows on the days it lasts.
+    let (_, sixth) = practice
+        .send(
+            Method::GET,
+            "/v1/cares?from=2027-01-06T00:00:00Z&to=2027-01-07T00:00:00Z",
+            None,
+        )
+        .await;
+    assert_eq!(sixth.as_array().unwrap().len(), 1);
+
+    let noa = practice.me(&practice.outsider).await;
+    for (batch, reason) in [
+        (
+            care(&me, "2027-01-11T07:00:00Z", "2027-01-11T07:15:00Z"),
+            "after the treatment",
+        ),
+        (
+            care(&me, "2027-01-03T07:00:00Z", "2027-01-03T07:15:00Z"),
+            "before the treatment",
+        ),
+        (
+            care(&noa, "2027-01-05T07:00:00Z", "2027-01-05T07:15:00Z"),
+            "nurse of another group",
+        ),
+        (
+            care(&me, "2027-01-05T07:15:00Z", "2027-01-05T07:00:00Z"),
+            "ends before it starts",
+        ),
+    ] {
+        let (status, _) = practice
+            .send(Method::POST, &cares, Some(json!({ "cares": [batch] })))
+            .await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{reason}");
+    }
+    let (status, _) = practice
+        .send(Method::POST, &cares, Some(json!({ "cares": [] })))
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    let (status, _) = practice
+        .send(
+            Method::GET,
+            "/v1/cares?from=2027-01-01T00:00:00Z&to=2027-04-01T00:00:00Z",
+            None,
+        )
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+
+    // The end of a treatment can't move before its cares.
+    let shorter = json!({
+        "version": 1, "type": "injection", "action": "Injection", "duration_minutes": 15,
+        "start_date": "2027-01-04", "end_date": "2027-01-06",
+    });
+    let (status, _) = practice.send(Method::PUT, &treatment, Some(shorter)).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+}
+
+#[sqlx::test]
+async fn other_groups_cannot_reach_treatments_or_cares(pool: PgPool) {
+    let practice = Practice::new(&pool).await;
+    let me = practice.me(&practice.token).await;
+    let (treatment, cares) = practice.treatment().await;
+    let batch = json!({ "cares": [care(&me, "2027-01-04T07:00:00Z", "2027-01-04T07:15:00Z")] });
+    let (_, created) = practice
+        .send(Method::POST, &cares, Some(batch.clone()))
+        .await;
+    let care_path = format!("/v1/cares/{}", created[0]["id"].as_str().unwrap());
+    let update = json!({
+        "version": 1, "nurse_id": me, "status": "done",
+        "starts_at": "2027-01-04T07:00:00Z", "ends_at": "2027-01-04T07:15:00Z",
+    });
+    let plan = json!({
+        "version": 1, "type": "dressing", "action": "x", "duration_minutes": 5,
+        "start_date": "2027-01-04",
+    });
+    let outsider = Some(practice.outsider.as_str());
+    for (method, path, body) in [
+        (
+            Method::GET,
+            format!("{}/treatments", practice.patient),
+            None,
+        ),
+        (
+            Method::POST,
+            format!("{}/treatments", practice.patient),
+            Some(plan.clone()),
+        ),
+        (Method::GET, treatment.clone(), None),
+        (Method::PUT, treatment.clone(), Some(plan)),
+        (Method::POST, cares.clone(), Some(batch)),
+        (Method::PUT, care_path, Some(update)),
+    ] {
+        let (status, _) = send(&practice.service, method.clone(), &path, outsider, body).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{method} {path}");
+    }
+    let (status, calendar) = send(&practice.service, Method::GET, JANUARY, outsider, None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(calendar, json!([]));
+}
+
+#[sqlx::test]
+async fn care_outcomes_are_recorded_and_traced(pool: PgPool) {
+    let practice = Practice::new(&pool).await;
+    let me = practice.me(&practice.token).await;
+    let (_, cares) = practice.treatment().await;
+    let batch = json!({ "cares": [care(&me, "2027-01-04T07:00:00Z", "2027-01-04T07:15:00Z")] });
+    let (_, created) = practice.send(Method::POST, &cares, Some(batch)).await;
+    let id = created[0]["id"].as_str().unwrap();
+    let path = format!("/v1/cares/{id}");
+    let done = json!({
+        "version": 1, "nurse_id": me, "status": "done", "note": "  RAS  ",
+        "starts_at": "2027-01-04T07:00:00Z", "ends_at": "2027-01-04T07:15:00Z",
+    });
+
+    let (status, care) = practice.send(Method::PUT, &path, Some(done.clone())).await;
+    assert_eq!(status, StatusCode::OK, "{care}");
+    assert_eq!(care["status"], "done");
+    assert_eq!(care["note"], "RAS");
+    assert_eq!(care["version"], 2);
+    assert!(care["done_at"].is_string());
+
+    let (status, _) = practice.send(Method::PUT, &path, Some(done)).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+
+    let kept: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM record_history WHERE table_name = 'cares' AND record_id = $1",
+    )
+    .bind(Uuid::parse_str(id).unwrap())
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(kept, 1);
+    let actions: Vec<String> =
+        sqlx::query_scalar("SELECT action FROM audit_log WHERE entity_type = 'care' ORDER BY id")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    assert_eq!(actions, ["create", "update"]);
+    let listed: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM audit_log WHERE action = 'list' AND patient_id IS NOT NULL",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    let (_, _) = practice.send(Method::GET, JANUARY, None).await;
+    let listed_after: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM audit_log WHERE action = 'list' AND patient_id IS NOT NULL",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(listed_after, listed + 1);
 }
