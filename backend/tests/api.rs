@@ -1345,3 +1345,166 @@ async fn nurses_can_delete_their_account(pool: PgPool) {
     .unwrap();
     assert_eq!(deletions, 1);
 }
+
+#[sqlx::test]
+async fn nurses_invite_colleagues_with_a_one_time_code(pool: PgPool) {
+    let practice = Practice::new(&pool).await;
+    let invites = format!("/v1/groups/{}/invites", practice.group);
+
+    // Outsiders can't invite into a practice they are not in.
+    let outsider = Some(practice.outsider.as_str());
+    let (status, _) = send(&practice.service, Method::POST, &invites, outsider, None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    let (status, invite) = practice.send(Method::POST, &invites, None).await;
+    assert_eq!(status, StatusCode::CREATED, "{invite}");
+    let code = invite["code"].as_str().unwrap().to_owned();
+    let stored: i64 = sqlx::query_scalar("SELECT count(*) FROM practice_invites")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(stored, 1, "only a hash is kept");
+
+    // Noa joins with the code typed loosely, and sees the practice's patients.
+    let typed = code.to_lowercase().replace('-', " ");
+    let (status, group) = send(
+        &practice.service,
+        Method::POST,
+        "/v1/invites/accept",
+        outsider,
+        Some(json!({ "code": typed })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{group}");
+    assert_eq!(group["member_ids"].as_array().unwrap().len(), 2);
+    let (status, _) = send(
+        &practice.service,
+        Method::GET,
+        &practice.patient,
+        outsider,
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+
+    // The code works once.
+    let sacha = practice.colleague(&pool).await;
+    let (status, _) = send(
+        &practice.service,
+        Method::POST,
+        "/v1/invites/accept",
+        Some(&sacha),
+        Some(json!({ "code": code })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+
+    // Expired codes don't work either.
+    let (_, later) = practice.send(Method::POST, &invites, None).await;
+    sqlx::query(
+        "UPDATE practice_invites SET created_at = now() - interval '3 days',
+                expires_at = now() - interval '1 day'
+         WHERE used_at IS NULL",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let (status, _) = send(
+        &practice.service,
+        Method::POST,
+        "/v1/invites/accept",
+        Some(&sacha),
+        Some(json!({ "code": later["code"] })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+
+    let joins: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM audit_log WHERE action = 'join' AND entity_type = 'group'",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(joins, 1);
+}
+
+#[sqlx::test]
+async fn guessing_codes_is_slowed_down(pool: PgPool) {
+    let practice = Practice::new(&pool).await;
+    for _ in 0..5 {
+        let (status, _) = practice
+            .send(
+                Method::POST,
+                "/v1/invites/accept",
+                Some(json!({ "code": "AAAAA-AAAAA" })),
+            )
+            .await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    }
+    let (status, _) = practice
+        .send(
+            Method::POST,
+            "/v1/invites/accept",
+            Some(json!({ "code": "AAAAA-AAAAA" })),
+        )
+        .await;
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
+}
+
+#[sqlx::test]
+async fn nurses_start_and_leave_practices(pool: PgPool) {
+    let practice = Practice::new(&pool).await;
+    let (status, group) = practice
+        .send(
+            Method::POST,
+            "/v1/groups",
+            Some(json!({ "name": "  Cabinet de démonstration  " })),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{group}");
+    assert_eq!(group["name"], "Cabinet de démonstration");
+    let (status, _) = practice
+        .send(Method::POST, "/v1/groups", Some(json!({ "name": " " })))
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+
+    // A practice with no patients can be left; its only nurse can't leave patients behind.
+    let new_group = group["id"].as_str().unwrap();
+    let (status, _) = practice
+        .send(Method::POST, &format!("/v1/groups/{new_group}/leave"), None)
+        .await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    let leave = format!("/v1/groups/{}/leave", practice.group);
+    let (status, body) = practice.send(Method::POST, &leave, None).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(body["code"], "only_nurse_of_practice");
+
+    // With a colleague, planned cares must be handed over first.
+    let sacha = practice.colleague(&pool).await;
+    let me = practice.me(&practice.token).await;
+    let (_, cares) = practice.treatment().await;
+    let batch = json!({ "cares": [care(&me, "2027-01-04T07:00:00Z", "2027-01-04T07:15:00Z")] });
+    practice.send(Method::POST, &cares, Some(batch)).await;
+    let (status, body) = practice.send(Method::POST, &leave, None).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(body["code"], "planned_cares_remain");
+    sqlx::query("UPDATE cares SET status = 'cancelled'")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let (status, _) = practice.send(Method::POST, &leave, None).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+
+    // Gone: no more access to the practice's patients.
+    let (status, _) = practice.send(Method::GET, &practice.patient, None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let (_, groups) = send(
+        &practice.service,
+        Method::GET,
+        "/v1/groups",
+        Some(&sacha),
+        None,
+    )
+    .await;
+    assert_eq!(groups[0]["member_ids"].as_array().unwrap().len(), 1);
+}

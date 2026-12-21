@@ -218,6 +218,6 @@ fn new_token() -> String {
     BASE64_URL_SAFE_NO_PAD.encode(bytes)
 }
 
-fn sha256(value: &str) -> Vec<u8> {
+pub(crate) fn sha256(value: &str) -> Vec<u8> {
     Sha256::digest(value.as_bytes()).to_vec()
 }

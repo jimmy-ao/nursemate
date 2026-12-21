@@ -12,20 +12,27 @@ enum APIError: Error, Equatable {
     case plannedCaresRemain
     /// The account can't be deleted: it is the only nurse of a practice with patients.
     case onlyNurseOfPractice
+    /// Joining with a code for a practice the nurse is already in.
+    case alreadyMember
+    case tooManyInvites
     case unexpected
 
+    /// The API's error codes, from `ErrorBody.code`.
+    private static let codes: [String: APIError] = [
+        "invalid_credentials": .invalidCredentials,
+        "too_many_attempts": .tooManyAttempts,
+        "unauthorized": .unauthorized,
+        "not_found": .notFound,
+        "conflict": .conflict,
+        "validation_failed": .invalid,
+        "planned_cares_remain": .plannedCaresRemain,
+        "only_nurse_of_practice": .onlyNurseOfPractice,
+        "already_member": .alreadyMember,
+        "too_many_invites": .tooManyInvites
+    ]
+
     init(code: String?) {
-        self = switch code {
-        case "invalid_credentials": .invalidCredentials
-        case "too_many_attempts": .tooManyAttempts
-        case "unauthorized": .unauthorized
-        case "not_found": .notFound
-        case "conflict": .conflict
-        case "validation_failed": .invalid
-        case "planned_cares_remain": .plannedCaresRemain
-        case "only_nurse_of_practice": .onlyNurseOfPractice
-        default: .unexpected
-        }
+        self = code.flatMap { Self.codes[$0] } ?? .unexpected
     }
 }
 
@@ -56,6 +63,10 @@ extension APIError: LocalizedError {
                 You are the only nurse of a practice that has patients. Add a nurse or \
                 archive its patients first.
                 """)
+        case .alreadyMember:
+            String(localized: "You are already a member of this practice.")
+        case .tooManyInvites:
+            String(localized: "This practice has too many unused codes. Wait for some to expire.")
         case .unexpected:
             String(localized: "Something went wrong. Try again.")
         }
