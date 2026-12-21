@@ -66,7 +66,7 @@ with Diagram(
                 alb = ALB("Application\nLoad Balancer")
             with Cluster("Private subnets (Multi-AZ)"):
                 api = Fargate("Rust API\n(Axum) on ECS Fargate\n(Graviton)")
-                db = RDS("RDS PostgreSQL\nMulti-AZ, encrypted, TLS")
+                db = RDS("RDS PostgreSQL\nMulti-AZ in prod, encrypted, TLS")
                 endpoints = Endpoint("VPC endpoints\n(S3, ECR, logs,\nSecrets Manager)\nno internet route")
 
         with Cluster("Security and operations"):

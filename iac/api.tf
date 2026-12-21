@@ -143,8 +143,8 @@ resource "aws_ecs_task_definition" "api" {
   family                   = "${local.name}-api"
   requires_compatibilities = ["FARGATE"]
   network_mode             = "awsvpc"
-  cpu                      = 512
-  memory                   = 1024
+  cpu                      = local.api_cpu
+  memory                   = local.api_memory
   execution_role_arn       = aws_iam_role.api_execution.arn
   task_role_arn            = aws_iam_role.api_task.arn
 
@@ -404,7 +404,7 @@ resource "aws_ecs_service" "api" {
   name                   = "api"
   cluster                = aws_ecs_cluster.main.id
   task_definition        = aws_ecs_task_definition.api.arn
-  desired_count          = var.api_desired_count
+  desired_count          = local.api_count
   launch_type            = "FARGATE"
   propagate_tags         = "SERVICE"
   enable_execute_command = false
@@ -438,8 +438,8 @@ resource "aws_appautoscaling_target" "api" {
   service_namespace  = "ecs"
   resource_id        = "service/${aws_ecs_cluster.main.name}/${aws_ecs_service.api.name}"
   scalable_dimension = "ecs:service:DesiredCount"
-  min_capacity       = var.api_desired_count
-  max_capacity       = var.api_desired_count * 3
+  min_capacity       = local.api_count
+  max_capacity       = local.api_count * 3
 }
 
 resource "aws_appautoscaling_policy" "api_cpu" {

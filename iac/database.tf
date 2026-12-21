@@ -95,8 +95,9 @@ resource "aws_db_instance" "main" {
   identifier     = local.name
   engine         = "postgres"
   engine_version = "17"
-  instance_class = var.db_instance_class
-  multi_az       = true
+  #checkov:skip=CKV_AWS_157:Multi-AZ in prod only; dev holds demo data and runs in one zone to save cost.
+  instance_class = local.db_class
+  multi_az       = local.production
 
   db_name                       = "nursemate"
   username                      = "nursemate"

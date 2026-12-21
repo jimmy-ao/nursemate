@@ -37,6 +37,8 @@ Terraform state goes in the shared Archnops state bucket (Shared Services accoun
 4. Create the image repository (`terraform apply -var-file=<environment>.tfvars -target=aws_ecr_repository.api`), build and push the API image (`backend/Dockerfile`, linux/arm64) with the tag set in `api_image_tag`, then `terraform plan -var-file=<environment>.tfvars`, review it, and apply it.
 5. Confirm the alarm email subscription. Upload `frontend/dist` to the `website_bucket` output and refresh the `website_distribution_id`.
 
+Dev is sized down to save cost: one API task (0.25 vCPU), a single-AZ `db.t4g.micro` database and the interface endpoints in one zone. Prod runs two tasks, a Multi-AZ `db.t4g.small` and endpoints in both zones. The security controls (WAF, KMS, CloudTrail, GuardDuty, backups) are the same in both.
+
 The `dev` environment runs the API with `APP_ENV=development`, so demo sign-in works there with demo data only. `prod` refuses to start until Pro Santé Connect sign-in replaces it.
 
 ## Before any real patient data

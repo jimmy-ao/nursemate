@@ -30,15 +30,15 @@ variable "api_image_tag" {
 }
 
 variable "api_desired_count" {
-  description = "API tasks to run. At least 2 spreads them across two Availability Zones."
+  description = "API tasks to run. Null picks 2 in prod (one per Availability Zone) and 1 in dev."
   type        = number
-  default     = 2
+  default     = null
 }
 
 variable "db_instance_class" {
-  description = "RDS instance size (Graviton)."
+  description = "RDS instance size (Graviton). Null picks db.t4g.small in prod and db.t4g.micro in dev."
   type        = string
-  default     = "db.t4g.small"
+  default     = null
 }
 
 variable "github_repository" {
