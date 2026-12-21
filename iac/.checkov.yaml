@@ -26,6 +26,10 @@ skip-check:
   # The trail goes to S3 and GuardDuty; CloudWatch and SNS for it come later.
   - CKV2_AWS_10
   - CKV_AWS_252
+  # Later steps, listed in iac/README.md: DNSSEC for the domain's zone (it
+  # needs the parent domain signed too) and Route 53 query logs.
+  - CKV2_AWS_38
+  - CKV2_AWS_39
   # Later steps, listed in iac/README.md: WAF and CloudFront access logs.
   - CKV2_AWS_31
   - CKV_AWS_86

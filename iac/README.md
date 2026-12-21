@@ -33,9 +33,9 @@ CI runs the first three and Trivy. `.checkov.yaml` lists the checks skipped on p
 
 1. Apply `state/`. Its own state starts as a local file.
 2. Add an `s3` backend to `state/` that points to the new bucket with the key `state.tfstate`, then run `terraform init -migrate-state`, so no state stays on a laptop.
-3. Create the Route 53 hosted zone for the domain (or move the domain's DNS to it).
-4. Here, run `terraform init -backend-config="bucket=<output of step 1>" -backend-config="key=<environment>.tfstate"`.
-5. Write a `<environment>.tfvars` file, which is never committed: `environment`, `domain_name`, `alert_email`, `api_image_tag`.
+3. Here, run `terraform init -backend-config="bucket=<output of step 1>" -backend-config="key=<environment>.tfstate"`.
+4. Write a `<environment>.tfvars` file, which is never committed: `environment`, `domain_name`, `alert_email`, `api_image_tag`.
+5. Create the domain's hosted zone first: `terraform apply -var-file=<environment>.tfvars -target=aws_route53_zone.main`. Add the four `name_servers` it outputs as an NS record for the domain where the parent domain's DNS is kept, and wait until `dig NS <domain>` shows them. Until then, the certificates can't be validated.
 6. Build and push the API image (`backend/Dockerfile`, linux/arm64) with a new tag, then `terraform plan -var-file=<environment>.tfvars`, review it, and apply it.
 7. Confirm the alarm email subscription. Upload `frontend/dist` to the `website_bucket` output and refresh the `website_distribution_id`.
 
@@ -47,6 +47,7 @@ Production gates from `CLAUDE.md` that this code doesn't do yet: sign the AWS HD
 
 - a database user for the API with only the rights it needs, instead of the RDS main user;
 - WAF and CloudFront access logs, and S3 server access logs;
+- DNSSEC signing for the domain's zone (with a DS record in the parent domain) and Route 53 query logs;
 - GuardDuty runtime monitoring for the Fargate tasks;
 - a tested restore from backup (runbook);
 - a GitHub Actions workflow that uses the deploy role.

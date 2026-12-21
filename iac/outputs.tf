@@ -27,3 +27,8 @@ output "deploy_role_arn" {
   description = "Role that GitHub Actions on main assumes to deploy."
   value       = aws_iam_role.deploy.arn
 }
+
+output "name_servers" {
+  description = "Add these as an NS record for the domain where its parent domain's DNS is kept."
+  value       = aws_route53_zone.main.name_servers
+}

@@ -9,7 +9,7 @@ variable "environment" {
 }
 
 variable "domain_name" {
-  description = "Domain of the website, for example nursemate.example. Its Route 53 hosted zone must already exist in this account. The API is served at api.<domain_name>."
+  description = "Domain of the website, for example nursemate.example. Terraform creates its Route 53 hosted zone in this account. The API is served at api.<domain_name>."
   type        = string
 }
 

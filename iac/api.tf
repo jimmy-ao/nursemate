@@ -346,7 +346,7 @@ resource "aws_route53_record" "api_validation" {
     for option in aws_acm_certificate.api.domain_validation_options : option.domain_name => option
   }
 
-  zone_id         = data.aws_route53_zone.main.zone_id
+  zone_id         = aws_route53_zone.main.zone_id
   name            = each.value.resource_record_name
   type            = each.value.resource_record_type
   records         = [each.value.resource_record_value]
@@ -389,7 +389,7 @@ resource "aws_lb_listener" "http" {
 }
 
 resource "aws_route53_record" "api" {
-  zone_id = data.aws_route53_zone.main.zone_id
+  zone_id = aws_route53_zone.main.zone_id
   name    = local.api_domain
   type    = "A"
 
