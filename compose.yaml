@@ -1,4 +1,4 @@
-# Local development only. The database listens on this machine and holds demo data.
+# Local development only. Both services listen on this machine and hold demo data.
 services:
   db:
     image: postgres:17-alpine
@@ -15,5 +15,27 @@ services:
       interval: 2s
       timeout: 3s
       retries: 20
+  # Stands in for the private prescriptions bucket in S3. Same API, including
+  # pre-signed URLs. No encryption at rest: demo photos only.
+  storage:
+    image: chrislusf/seaweedfs:4.58
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        printf '{"identities":[{"name":"api","credentials":[{"accessKey":"%s","secretKey":"%s"}],"actions":["Read","Write","List","Admin"]}]}' "$$STORAGE_ACCESS_KEY" "$$STORAGE_SECRET_KEY" > /tmp/s3.json
+        exec weed server -dir=/data -s3 -s3.port=8333 -s3.config=/tmp/s3.json -master.volumeSizeLimitMB=64 -volume.max=4
+    environment:
+      STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:?Add STORAGE_ACCESS_KEY to .env, see .env.example}
+      STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:?Add STORAGE_SECRET_KEY to .env, see .env.example}
+    ports:
+      - "127.0.0.1:8333:8333"
+    volumes:
+      - storage-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/healthz || exit 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
 volumes:
   db-data:
+  storage-data:

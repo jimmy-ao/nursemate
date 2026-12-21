@@ -19,7 +19,7 @@ use crate::{
 macro_rules! treatment_select {
     () => {
         "SELECT id, patient_id, version, type, action, duration_minutes,
-                             start_date, end_date, recurrence
+                             start_date, end_date, recurrence, prescription_id
                       FROM treatments"
     };
 }
@@ -51,6 +51,10 @@ pub struct TreatmentPlan {
     pub end_date: Option<Date>,
     #[sqlx(json(nullable))]
     pub recurrence: Option<Recurrence>,
+    /// The prescription this treatment carries out. Nurses give care on a
+    /// medical prescription, so link it once it is recorded.
+    #[serde(default)]
+    pub prescription_id: Option<Uuid>,
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize, ToSchema)]
@@ -197,8 +201,8 @@ pub async fn create(
     lock_patient(&mut transaction, &nurse, patient_id, None).await?;
     let id = sqlx::query_scalar(
         "INSERT INTO treatments (patient_id, type, action, duration_minutes, start_date,
-                                 end_date, recurrence, created_by, updated_by)
-         VALUES ($2, $3, trim($4), $5, $6, $7, $8, $1, $1) RETURNING id",
+                                 end_date, recurrence, prescription_id, created_by, updated_by)
+         VALUES ($2, $3, trim($4), $5, $6, $7, $8, $9, $1, $1) RETURNING id",
     )
     .bind(nurse.id)
     .bind(patient_id)
@@ -208,8 +212,10 @@ pub async fn create(
     .bind(plan.start_date)
     .bind(plan.end_date)
     .bind(plan.recurrence.as_ref().map(Jsonb))
+    .bind(plan.prescription_id)
     .fetch_one(&mut *transaction)
-    .await?;
+    .await
+    .map_err(rule_broken)?;
     let target = Target::Treatment { id, patient_id };
     audit::record(&mut transaction, &nurse, Action::Create, target).await?;
     let treatment = find(&mut transaction, &nurse, id).await?;
@@ -282,7 +288,7 @@ pub async fn update(
     )?;
     sqlx::query(
         "UPDATE treatments SET type = $3, action = trim($4), duration_minutes = $5,
-                start_date = $6, end_date = $7, recurrence = $8,
+                start_date = $6, end_date = $7, recurrence = $8, prescription_id = $9,
                 version = version + 1, updated_at = now(), updated_by = $1
          WHERE id = $2",
     )
@@ -294,8 +300,10 @@ pub async fn update(
     .bind(plan.start_date)
     .bind(plan.end_date)
     .bind(plan.recurrence.as_ref().map(Jsonb))
+    .bind(plan.prescription_id)
     .execute(&mut *transaction)
-    .await?;
+    .await
+    .map_err(rule_broken)?;
     let target = Target::Treatment { id, patient_id };
     audit::record(&mut transaction, &nurse, Action::Update, target).await?;
     let treatment = find(&mut transaction, &nurse, id).await?;
@@ -345,6 +353,20 @@ pub(super) async fn lock(
     match expected_version {
         Some(expected) if expected != version => Err(ApiError::Conflict),
         _ => Ok(patient_id),
+    }
+}
+
+/// Turns the database's treatment rules into messages for the nurse.
+fn rule_broken(error: sqlx::Error) -> ApiError {
+    let constraint = match &error {
+        sqlx::Error::Database(database) => database.constraint(),
+        _ => None,
+    };
+    match constraint {
+        Some("prescription_patient" | "treatments_prescription_id_fkey") => {
+            ApiError::Validation("This prescription is not the patient's.")
+        }
+        _ => ApiError::Database(error),
     }
 }
 

@@ -46,6 +46,8 @@ struct TreatmentPlan: Codable, Hashable, Sendable {
     var startDate: CalendarDate
     var endDate: CalendarDate?
     var recurrence: Recurrence?
+    /// The prescription this treatment carries out.
+    var prescriptionId: UUID?
 }
 
 struct Treatment: Decodable, Identifiable, Hashable, Sendable {

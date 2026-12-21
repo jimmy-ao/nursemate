@@ -9,6 +9,7 @@ struct TreatmentForm: View {
     @State private var repeats: Bool
     @State private var times: [Date]
     @State private var everyDays: Int
+    @State private var prescriptions: [Prescription] = []
 
     /// Pass nil to add a treatment.
     init(patientID: UUID, treatment: Treatment?) {
@@ -42,6 +43,12 @@ struct TreatmentForm: View {
             } footer: {
                 Text("As written on the prescription. Demo version: do not enter any real patient data.")
             }
+            if !prescriptions.isEmpty {
+                Picker("Prescription", selection: $plan.prescriptionId) {
+                    Text("Not linked").tag(UUID?.none)
+                    ForEach(prescriptions) { Text($0.title).tag(Optional($0.id)) }
+                }
+            }
             Section("Dates") {
                 DatePicker(
                     "Start",
@@ -51,6 +58,10 @@ struct TreatmentForm: View {
                 OptionalDateField("Planned end", date: $plan.endDate)
             }
             rhythm
+        }
+        .task {
+            let patientID = patientID
+            prescriptions = (try? await session.call { try await $0.prescriptions(of: patientID, token: $1) }) ?? []
         }
     }
 

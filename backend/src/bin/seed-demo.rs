@@ -153,6 +153,26 @@ async fn main() -> Result<(), Box<dyn Error>> {
     .bind(NURSES[1].3)
     .execute(&mut *transaction)
     .await?;
+    // A prescription for the injections. Its pages are photographed in the
+    // app: the seed adds no photo.
+    sqlx::query(
+        "INSERT INTO prescriptions (id, patient_id, prescriber_name, prescribed_on,
+                                    valid_until, notes, created_by)
+         SELECT '00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-0000000000a1',
+                'Dr Exemple (médecin de démonstration)', current_date - 3, current_date + 27,
+                'Ordonnance de démonstration.', id
+         FROM nurses WHERE email = $1
+         ON CONFLICT (id) DO NOTHING",
+    )
+    .bind(NURSES[0].3)
+    .execute(&mut *transaction)
+    .await?;
+    sqlx::query(
+        "UPDATE treatments SET prescription_id = '00000000-0000-0000-0000-0000000000d1'
+         WHERE id = '00000000-0000-0000-0000-0000000000b1' AND prescription_id IS NULL",
+    )
+    .execute(&mut *transaction)
+    .await?;
     // Handover notes from Sacha, which Camille has not read yet.
     sqlx::query(
         "INSERT INTO handover_notes (id, patient_id, author_nurse_id, written_at, done,

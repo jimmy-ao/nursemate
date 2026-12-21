@@ -1,0 +1,24 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "comment": "Shown when the app first asks for the camera.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NurseMate uses the camera to photograph a patient’s prescription. The photo is sent to your practice’s private storage and is not saved to your photo library."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NurseMate utilise l’appareil photo pour photographier l’ordonnance d’un patient. La photo est envoyée dans le stockage privé de votre cabinet et n’est pas enregistrée dans votre photothèque."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

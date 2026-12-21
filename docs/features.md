@@ -1,6 +1,6 @@
 # NurseMate features and data model
 
-Status: agreed scope (2026-12-20). Built so far: demo sign-in, viewing nurses and groups, patients with their health information, treatments, scheduling cares, the personal and group calendars, handover notes, and the audit log. Open questions are listed at the end.
+Status: agreed scope (2026-12-20). Built so far: demo sign-in, viewing nurses and groups, patients with their health information, treatments, scheduling cares, the personal and group calendars, handover notes, prescription photos, and the audit log. Open questions are listed at the end.
 
 NurseMate is for **self-employed (independent) nurses who give care at patients' homes**, working alone or as a group of nurses sharing patients.
 
@@ -58,6 +58,7 @@ Field lists may later use standard codes (for example SNOMED CT or ATC), but pla
 | `action` | text | what the nurse must do |
 | `start_date` / `end_date` | date | period the treatment runs |
 | `recurrence` | rule, optional | times of day in the practice's local time and a step in days, for example `{"times": ["08:00", "19:00"], "every_days": 1}`; the app uses it to propose cares |
+| `prescription_id` | reference, optional | the prescription this treatment carries out (same patient) |
 | `version` | integer | goes up with each change; a change based on an older version is refused |
 
 Changing a treatment's dates is refused while some of its cares (other than cancelled ones) would fall outside them. Each earlier version is kept in `record_history`.
@@ -67,14 +68,19 @@ Changing a treatment's dates is refused while some of its cares (other than canc
 | Field | Type | Notes |
 |---|---|---|
 | `patient_id` | reference | required |
-| `treatment_id` | reference, nullable | the treatment it prescribes, if known |
 | `prescriber_name` | string | usually the GP |
 | `prescribed_on` | date | date on the prescription |
 | `valid_until` | date, nullable | end of validity |
-| `photos` | list of {`object_key`, `content_type`, `size`, `sha256`} | one or more pages; files live in the private prescriptions S3 bucket, never in the database |
+| `pages` | list of {`object_key`, `content_type`, `size_bytes`, `sha256`} | one or more pages, in order; files live in the private prescriptions S3 bucket, never in the database. The object key holds ids only (`prescriptions/<patient id>/<page id>`) |
 | `notes` | text, optional | |
 
 Photo handling: the iOS app takes the photo with the camera (or picks one) and uploads it straight to S3 through a short-lived pre-signed URL issued by the API after checking the nurse's access. Photos are encrypted with KMS, the bucket is private with no public access, and photos are only viewed through short-lived pre-signed URLs. The app does not save prescription photos to the photo library or iCloud and removes local copies after upload. JPEG or HEIC, metadata (EXIF, GPS) stripped before upload, maximum 10 MB per page.
+
+Upload steps: the app asks the API for a page (`POST /v1/prescriptions/{id}/pages`) and gets an upload URL valid for 5 minutes, sends the photo there with a PUT, then calls `POST /v1/prescription-pages/{id}/complete`. The API then reads the object back, checks its size and that its first bytes are a JPEG or HEIC, and stores its size and SHA-256; a file that fails the check is deleted. Only completed pages are listed. A photo is viewed through `GET /v1/prescription-pages/{id}/photo`, which returns a link valid for 5 minutes and is written to the audit log. The app re-draws each photo as a JPEG, which drops all its metadata, and caps the long side at 3,000 pixels. Prescriptions are not edited or deleted, so the record stays complete.
+
+A treatment links to the prescription it carries out with `treatments.prescription_id` (optional for now), rather than the prescription naming one treatment: one prescription often covers several treatments. The prescription must be the same patient's.
+
+Locally, `compose.yaml` runs SeaweedFS as a private S3 stand-in, and the API creates its bucket. In AWS, Terraform creates the bucket.
 
 ### Handover note
 

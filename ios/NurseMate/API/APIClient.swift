@@ -67,6 +67,23 @@ struct APIClient: Sendable {
         return data
     }
 
+    /// Sends a request to a pre-signed storage link, which carries its own
+    /// authorization, so no token goes with it.
+    @discardableResult
+    func sendToStorage(_ request: URLRequest) async throws -> Data {
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await transport.data(for: request)
+        } catch let error as URLError where error.code != .cancelled {
+            throw APIError.unreachable
+        }
+        guard let status = (response as? HTTPURLResponse)?.statusCode, (200..<300).contains(status) else {
+            throw APIError.unexpected
+        }
+        return data
+    }
+
     func encode(_ value: some Encodable) throws -> Data {
         let encoder = JSONEncoder()
         encoder.keyEncodingStrategy = .convertToSnakeCase

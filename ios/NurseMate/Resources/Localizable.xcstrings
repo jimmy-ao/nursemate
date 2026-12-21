@@ -81,6 +81,16 @@
         }
       }
     },
+    "Add a page": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une page"
+          }
+        }
+      }
+    },
     "Add a time": {
       "localizations": {
         "fr": {
@@ -97,6 +107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajouter un patient"
+          }
+        }
+      }
+    },
+    "Add prescription": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une ordonnance"
           }
         }
       }
@@ -271,6 +291,16 @@
         }
       }
     },
+    "Choose a photo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir une photo"
+          }
+        }
+      }
+    },
     "City": {
       "localizations": {
         "fr": {
@@ -397,6 +427,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pays"
+          }
+        }
+      }
+    },
+    "Date on the prescription": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date de l’ordonnance"
           }
         }
       }
@@ -921,6 +961,16 @@
         }
       }
     },
+    "No page photographed yet.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune page photographiée."
+          }
+        }
+      }
+    },
     "No patients yet": {
       "localizations": {
         "fr": {
@@ -931,12 +981,32 @@
         }
       }
     },
+    "No prescriptions yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune ordonnance"
+          }
+        }
+      }
+    },
     "No treatments yet": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Aucun traitement"
+          }
+        }
+      }
+    },
+    "Not linked": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non liée"
           }
         }
       }
@@ -1021,6 +1091,16 @@
         }
       }
     },
+    "Page %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page %lld"
+          }
+        }
+      }
+    },
     "Password": {
       "localizations": {
         "fr": {
@@ -1047,6 +1127,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Téléphone"
+          }
+        }
+      }
+    },
+    "Photo of the prescription": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo de l’ordonnance"
           }
         }
       }
@@ -1101,6 +1191,36 @@
         }
       }
     },
+    "Prescriber": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prescripteur"
+          }
+        }
+      }
+    },
+    "Prescription": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordonnance"
+          }
+        }
+      }
+    },
+    "Prescriptions": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordonnances"
+          }
+        }
+      }
+    },
     "Previous week": {
       "localizations": {
         "fr": {
@@ -1147,6 +1267,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lu par %lld"
+          }
+        }
+      }
+    },
+    "Record the prescription, then photograph its pages.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrez l’ordonnance, puis photographiez ses pages."
           }
         }
       }
@@ -1237,6 +1367,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Planifier des soins"
+          }
+        }
+      }
+    },
+    "Sending the photo…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoi de la photo…"
           }
         }
       }
@@ -1381,6 +1521,16 @@
         }
       }
     },
+    "Take a photo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prendre une photo"
+          }
+        }
+      }
+    },
     "Team": {
       "localizations": {
         "fr": {
@@ -1457,6 +1607,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cet élément n’est plus disponible."
+          }
+        }
+      }
+    },
+    "This photo can’t be used. Try another one.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette photo ne peut pas être utilisée. Essayez-en une autre."
           }
         }
       }
@@ -1601,6 +1761,16 @@
         }
       }
     },
+    "Valid until": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valable jusqu’au"
+          }
+        }
+      }
+    },
     "Vitals check": {
       "localizations": {
         "fr": {
@@ -1647,6 +1817,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Écrire une transmission"
+          }
+        }
+      }
+    },
+    "You can photograph its pages next. Demo version: do not enter any real patient data.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pourrez ensuite photographier ses pages. Version de démonstration : ne saisissez aucune donnée réelle de patient."
           }
         }
       }

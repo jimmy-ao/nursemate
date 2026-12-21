@@ -8,7 +8,7 @@ NurseMate: your shift's best mate. A nurse-friendly app for managing patients an
 You need Docker, Rust, Node.js 22 or later and Xcode 27.
 
 1. Copy `.env.example` to `.env` and choose your own passwords.
-2. Start the database: `docker compose up -d --wait`
+2. Start the database and the local photo storage (a private S3 stand-in): `docker compose up -d --wait`
 3. Start the API from `backend/`:
 
    ```bash

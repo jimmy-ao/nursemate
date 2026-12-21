@@ -6,7 +6,8 @@ use utoipa::{
 };
 
 use crate::routes::{
-    cares, groups, handovers, health, health_records, nurses, patients, session, treatments,
+    cares, groups, handovers, health, health_records, nurses, patients, prescriptions, session,
+    treatments,
 };
 
 #[derive(OpenApi)]
@@ -44,6 +45,11 @@ use crate::routes::{
         handovers::unread,
         handovers::create,
         handovers::mark_read,
+        prescriptions::list,
+        prescriptions::create,
+        prescriptions::add_page,
+        prescriptions::complete_page,
+        prescriptions::view_page,
     ),
     modifiers(&SessionSecurity)
 )]

@@ -42,6 +42,7 @@ targets:
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+        NSCameraUsageDescription: "NurseMate uses the camera to photograph a patient’s prescription. The photo is sent to your practice’s private storage and is not saved to your photo library."
   NurseMateTests:
     type: bundle.unit-test
     platform: iOS
