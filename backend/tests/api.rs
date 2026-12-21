@@ -831,3 +831,171 @@ async fn care_outcomes_are_recorded_and_traced(pool: PgPool) {
     .unwrap();
     assert_eq!(listed_after, listed + 1);
 }
+
+impl Practice {
+    /// Another nurse of the same group, signed in.
+    async fn colleague(&self, pool: &PgPool) -> String {
+        let sacha = add_nurse(pool, "Sacha").await;
+        sqlx::query("INSERT INTO group_members (group_id, nurse_id) VALUES ($1, $2)")
+            .bind(self.group)
+            .bind(sacha)
+            .execute(pool)
+            .await
+            .unwrap();
+        sign_in(&self.service, "Sacha").await
+    }
+
+    async fn note(&self, body: Value) -> (StatusCode, Value) {
+        let path = format!("{}/handovers", self.patient);
+        self.send(Method::POST, &path, Some(body)).await
+    }
+}
+
+#[sqlx::test]
+async fn handover_notes_reach_the_rest_of_the_practice(pool: PgPool) {
+    let practice = Practice::new(&pool).await;
+    let sacha = practice.colleague(&pool).await;
+    let (status, note) = practice
+        .note(json!({
+            "done": "  Pansement refait, RAS (démo)  ",
+            "to_watch": "Surveiller la cicatrice",
+            "priority": "important",
+        }))
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{note}");
+    assert_eq!(note["done"], "Pansement refait, RAS (démo)");
+    assert_eq!(note["read"], true);
+    assert_eq!(note["author_first_name"], "Camille");
+    assert_eq!(note["patient_last_name"], "Fictif");
+
+    let (_, mine) = practice
+        .send(Method::GET, "/v1/handovers/unread", None)
+        .await;
+    assert_eq!(mine, json!([]));
+    let sacha = Some(sacha.as_str());
+    let (_, unread) = send(
+        &practice.service,
+        Method::GET,
+        "/v1/handovers/unread",
+        sacha,
+        None,
+    )
+    .await;
+    assert_eq!(unread.as_array().unwrap().len(), 1);
+    assert_eq!(unread[0]["read"], false);
+
+    let read = format!("/v1/handovers/{}/read", note["id"].as_str().unwrap());
+    for _ in 0..2 {
+        let (status, note) = send(&practice.service, Method::POST, &read, sacha, None).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(note["read"], true);
+        assert_eq!(note["read_by"].as_array().unwrap().len(), 2);
+    }
+    let (_, unread) = send(
+        &practice.service,
+        Method::GET,
+        "/v1/handovers/unread",
+        sacha,
+        None,
+    )
+    .await;
+    assert_eq!(unread, json!([]));
+
+    let (_, notes) = practice
+        .send(
+            Method::GET,
+            &format!("{}/handovers", practice.patient),
+            None,
+        )
+        .await;
+    assert_eq!(notes[0]["read_by"].as_array().unwrap().len(), 2);
+    let actions: Vec<String> = sqlx::query_scalar(
+        "SELECT action FROM audit_log WHERE entity_type LIKE 'handover%' ORDER BY id",
+    )
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert_eq!(actions, ["create", "read", "read", "list"]);
+}
+
+#[sqlx::test]
+async fn handover_notes_are_corrected_by_new_notes_only(pool: PgPool) {
+    let practice = Practice::new(&pool).await;
+    let (_, first) = practice
+        .note(json!({ "done": "Injection faite (démo)" }))
+        .await;
+    let first_id = first["id"].as_str().unwrap();
+    let (status, correction) = practice
+        .note(json!({ "done": "Injection faite à 8 h, pas 9 h (démo)", "corrects_id": first_id }))
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{correction}");
+    assert_eq!(correction["corrects_id"], first_id);
+    let (status, _) = practice
+        .note(json!({ "done": "Autre correction", "corrects_id": first_id }))
+        .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+
+    let (_, notes) = practice
+        .send(
+            Method::GET,
+            &format!("{}/handovers", practice.patient),
+            None,
+        )
+        .await;
+    assert_eq!(notes.as_array().unwrap().len(), 2);
+    let original = notes
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|note| note["id"] == first_id)
+        .unwrap();
+    assert_eq!(original["corrected_by_id"], correction["id"]);
+
+    let id = Uuid::parse_str(first_id).unwrap();
+    for statement in [
+        "UPDATE handover_notes SET done = 'changed' WHERE id = $1",
+        "DELETE FROM handover_notes WHERE id = $1",
+        "DELETE FROM handover_reads WHERE note_id = $1",
+    ] {
+        let result = sqlx::query(statement).bind(id).execute(&pool).await;
+        assert!(result.is_err(), "{statement}");
+    }
+}
+
+#[sqlx::test]
+async fn handover_notes_stay_within_the_practice(pool: PgPool) {
+    let practice = Practice::new(&pool).await;
+    let (_, note) = practice
+        .note(json!({ "done": "Visite faite (démo)" }))
+        .await;
+    let outsider = Some(practice.outsider.as_str());
+    let notes = format!("{}/handovers", practice.patient);
+    let read = format!("/v1/handovers/{}/read", note["id"].as_str().unwrap());
+    for (method, path, body) in [
+        (Method::GET, notes.clone(), None),
+        (Method::POST, notes.clone(), Some(json!({ "done": "x" }))),
+        (Method::POST, read, None),
+    ] {
+        let (status, _) = send(&practice.service, method.clone(), &path, outsider, body).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{method} {path}");
+    }
+    let (_, unread) = send(
+        &practice.service,
+        Method::GET,
+        "/v1/handovers/unread",
+        outsider,
+        None,
+    )
+    .await;
+    assert_eq!(unread, json!([]));
+
+    for body in [
+        json!({ "done": "   " }),
+        json!({ "done": "x", "care_id": Uuid::new_v4() }),
+        json!({ "done": "x", "corrects_id": Uuid::new_v4() }),
+        json!({ "done": "x", "priority": "urgent" }),
+    ] {
+        let (status, _) = practice.note(body.clone()).await;
+        assert!(status.is_client_error(), "{body}");
+    }
+}

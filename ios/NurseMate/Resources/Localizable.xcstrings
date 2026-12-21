@@ -341,6 +341,46 @@
         }
       }
     },
+    "Correct": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corriger"
+          }
+        }
+      }
+    },
+    "Correct a note": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corriger une transmission"
+          }
+        }
+      }
+    },
+    "Corrected by a later note.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corrigée par une note plus récente."
+          }
+        }
+      }
+    },
+    "Corrects an earlier note": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corrige une note précédente"
+          }
+        }
+      }
+    },
     "Couldn’t load": {
       "localizations": {
         "fr": {
@@ -641,12 +681,52 @@
         }
       }
     },
+    "Handover": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmissions"
+          }
+        }
+      }
+    },
+    "Handover note": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmission"
+          }
+        }
+      }
+    },
+    "Handover notes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmissions"
+          }
+        }
+      }
+    },
     "Health information": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Informations de santé"
+          }
+        }
+      }
+    },
+    "Important": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Important"
           }
         }
       }
@@ -677,6 +757,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nom"
+          }
+        }
+      }
+    },
+    "Leave a note on what was done and what to watch, for the next nurse.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laissez une note sur ce qui a été fait et ce qu’il faut surveiller, pour l’infirmière ou l’infirmier suivant."
+          }
+        }
+      }
+    },
+    "Mark as read": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquer comme lu"
           }
         }
       }
@@ -761,6 +861,16 @@
         }
       }
     },
+    "New handover notes from your practice show here.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les nouvelles transmissions de votre cabinet s’affichent ici."
+          }
+        }
+      }
+    },
     "Next week": {
       "localizations": {
         "fr": {
@@ -801,6 +911,16 @@
         }
       }
     },
+    "No handover notes yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune transmission"
+          }
+        }
+      }
+    },
     "No patients yet": {
       "localizations": {
         "fr": {
@@ -837,6 +957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notes"
+          }
+        }
+      }
+    },
+    "Notes can’t be changed once saved. Demo version: do not enter any real patient data.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une transmission ne peut plus être modifiée une fois enregistrée. Version de démonstration : ne saisissez aucune donnée réelle de patient."
           }
         }
       }
@@ -991,12 +1121,32 @@
         }
       }
     },
+    "RPPS number": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numéro RPPS"
+          }
+        }
+      }
+    },
     "Reaction": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Réaction"
+          }
+        }
+      }
+    },
+    "Read by %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lu par %lld"
           }
         }
       }
@@ -1057,16 +1207,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rythme"
-          }
-        }
-      }
-    },
-    "RPPS number": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Numéro RPPS"
           }
         }
       }
@@ -1251,6 +1391,16 @@
         }
       }
     },
+    "The earlier note is kept and marked as corrected.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La note précédente est conservée et marquée comme corrigée."
+          }
+        }
+      }
+    },
     "The email or password is incorrect.": {
       "localizations": {
         "fr": {
@@ -1341,6 +1491,16 @@
         }
       }
     },
+    "To watch: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À surveiller : %@"
+          }
+        }
+      }
+    },
     "Today": {
       "localizations": {
         "fr": {
@@ -1411,6 +1571,16 @@
         }
       }
     },
+    "Unread": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non lu"
+          }
+        }
+      }
+    },
     "Until %@": {
       "localizations": {
         "fr": {
@@ -1441,6 +1611,26 @@
         }
       }
     },
+    "What to watch (optional)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À surveiller (facultatif)"
+          }
+        }
+      }
+    },
+    "What was done": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui a été fait"
+          }
+        }
+      }
+    },
     "What was done, or why it was not. Demo version: do not enter any real patient data.": {
       "localizations": {
         "fr": {
@@ -1451,12 +1641,32 @@
         }
       }
     },
+    "Write a note": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrire une transmission"
+          }
+        }
+      }
+    },
     "Your session has ended. Sign in again.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Votre session a expiré. Reconnectez-vous."
+          }
+        }
+      }
+    },
+    "You’re up to date": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous êtes à jour"
           }
         }
       }

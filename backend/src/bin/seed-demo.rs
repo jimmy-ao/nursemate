@@ -153,9 +153,38 @@ async fn main() -> Result<(), Box<dyn Error>> {
     .bind(NURSES[1].3)
     .execute(&mut *transaction)
     .await?;
+    // Handover notes from Sacha, which Camille has not read yet.
+    sqlx::query(
+        "INSERT INTO handover_notes (id, patient_id, author_nurse_id, written_at, done,
+                                     to_watch, priority)
+         SELECT n.id_note, n.patient_id, a.id, now() - n.age, n.done, n.to_watch, n.priority
+         FROM nurses a, (VALUES
+             ('00000000-0000-0000-0000-0000000000c1'::uuid,
+              '00000000-0000-0000-0000-0000000000a1'::uuid, interval '14 hours',
+              'Injection faite. Patient fatigué mais bien orienté (note de démonstration).',
+              'Vérifier le point d''injection ce matin.', 'important'),
+             ('00000000-0000-0000-0000-0000000000c2'::uuid,
+              '00000000-0000-0000-0000-0000000000a2'::uuid, interval '2 days',
+              'Pansement refait, plaie propre (note de démonstration).', NULL, 'normal')
+         ) AS n (id_note, patient_id, age, done, to_watch, priority)
+         WHERE a.email = $1
+         ON CONFLICT (id) DO NOTHING",
+    )
+    .bind(NURSES[1].3)
+    .execute(&mut *transaction)
+    .await?;
+    sqlx::query(
+        "INSERT INTO handover_reads (note_id, nurse_id)
+         SELECT h.id, h.author_nurse_id FROM handover_notes h
+         WHERE h.id IN ('00000000-0000-0000-0000-0000000000c1',
+                        '00000000-0000-0000-0000-0000000000c2')
+         ON CONFLICT DO NOTHING",
+    )
+    .execute(&mut *transaction)
+    .await?;
     transaction.commit().await?;
     println!(
-        "Seeded {} demo nurses, 2 demo patients and their treatments",
+        "Seeded {} demo nurses, 2 demo patients, their treatments and handover notes",
         NURSES.len()
     );
     Ok(())
