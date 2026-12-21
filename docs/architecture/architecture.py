@@ -39,6 +39,12 @@ with Diagram(
     terraform = Terraform("Terraform\n(creates every AWS resource)")
     github = Github("GitHub Actions\n(main branch)")
 
+    with Cluster("Shared Services account, eu-north-1 (Stockholm)"):
+        state = S3("Shared Terraform state\n(one key per environment)")
+
+    with Cluster("archnops account"):
+        parent_dns = Route53("Route 53\narchnops.com")
+
     with Cluster("AWS eu-central-1 (Frankfurt), EEA"):
         frankfurt = Backup("Backup copies\n(encrypted)")
 
@@ -71,10 +77,10 @@ with Diagram(
             trail = Cloudtrail("CloudTrail")
             gd = Guardduty("GuardDuty")
             backup = Backup("AWS Backup\n(daily)")
-            state = S3("S3 Terraform state\n(private, KMS, versioned)")
 
     web_users >> Edge(label="HTTPS") >> dns
     nurses >> Edge(label="HTTPS") >> dns
+    parent_dns >> Edge(label="NS delegation", style="dotted") >> dns
     dns >> waf >> cdn
     cert - Edge(style="dotted") - cdn
     cdn >> Edge(label="static site") >> site

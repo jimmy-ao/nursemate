@@ -4,7 +4,6 @@ Every AWS resource is created and changed here, with Terraform. **Nothing has be
 
 | File | What it creates |
 |---|---|
-| `state/` | The encrypted bucket for Terraform state. Applied once, first. |
 | `network.tf` | VPC over two Availability Zones. Public subnets hold only the load balancer. The API and database subnets have no route out of the VPC: the API reaches S3, ECR, CloudWatch Logs and Secrets Manager through VPC endpoints. Flow logs. |
 | `kms.tf` | Three keys, rotated yearly: health data, logs and alerts, and the public website. |
 | `frontend.tf` | The website (support and privacy pages): private S3 bucket, CloudFront with origin access control and security headers, WAF, ACM certificate (us-east-1, as CloudFront requires) and Route 53 records. |
@@ -23,7 +22,6 @@ Health data (database, photos, backups and their copies) stays in the EEA. Cloud
 ```bash
 terraform fmt -check -recursive
 terraform init -backend=false && terraform validate
-terraform -chdir=state init -backend=false && terraform -chdir=state validate
 uvx checkov -d . --config-file .checkov.yaml
 ```
 
@@ -31,13 +29,13 @@ CI runs the first three and Trivy. `.checkov.yaml` lists the checks skipped on p
 
 ## First use
 
-1. Apply `state/`. Its own state starts as a local file.
-2. Add an `s3` backend to `state/` that points to the new bucket with the key `state.tfstate`, then run `terraform init -migrate-state`, so no state stays on a laptop.
-3. Here, run `terraform init -backend-config="bucket=<output of step 1>" -backend-config="key=<environment>.tfstate"`.
-4. Write a `<environment>.tfvars` file, which is never committed: `environment`, `domain_name`, `alert_email`, `api_image_tag`.
-5. Create the domain's hosted zone first: `terraform apply -var-file=<environment>.tfvars -target=aws_route53_zone.main`. Add the four `name_servers` it outputs as an NS record for the domain where the parent domain's DNS is kept, and wait until `dig NS <domain>` shows them. Until then, the certificates can't be validated.
-6. Build and push the API image (`backend/Dockerfile`, linux/arm64) with a new tag, then `terraform plan -var-file=<environment>.tfvars`, review it, and apply it.
-7. Confirm the alarm email subscription. Upload `frontend/dist` to the `website_bucket` output and refresh the `website_distribution_id`.
+Terraform state goes in the shared Archnops state bucket (Shared Services account, eu-north-1), one key per environment. You need three signed-in profiles: the NurseMate account, `Shared-Services/TerraformState` for the state, and `archnops/Plus`, which holds the `archnops.com` zone.
+
+1. Write `backend.hcl` (never committed): `bucket = "<shared state bucket>"`, `key = "nursemate/<environment>.tfstate"`, `profile = "Shared-Services/TerraformState"`. Run `terraform init -backend-config=backend.hcl`.
+2. Write `<environment>.tfvars` (never committed): `environment`, `domain_name`, `alert_email`, `api_image_tag`, `parent_domain_name` and `parent_dns_profile`.
+3. Create the zone and its delegation first: `AWS_PROFILE=<NurseMate profile> terraform apply -var-file=<environment>.tfvars -target=aws_route53_record.delegation`. Wait until `dig NS <domain>` shows the zone's `name_servers`, or the certificates can't be validated.
+4. Build and push the API image (`backend/Dockerfile`, linux/arm64) with a new tag, then `terraform plan -var-file=<environment>.tfvars`, review it, and apply it.
+5. Confirm the alarm email subscription. Upload `frontend/dist` to the `website_bucket` output and refresh the `website_distribution_id`.
 
 The `dev` environment runs the API with `APP_ENV=development`, so demo sign-in works there with demo data only. `prod` refuses to start until Pro Santé Connect sign-in replaces it.
 

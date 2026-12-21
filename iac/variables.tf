@@ -46,3 +46,21 @@ variable "github_repository" {
   type        = string
   default     = "jimmy-ao/nursemate"
 }
+
+variable "parent_domain_name" {
+  description = "Parent domain whose Route 53 zone delegates domain_name, for example archnops.com. Null when domain_name is a registered domain of its own."
+  type        = string
+  default     = null
+}
+
+variable "parent_dns_profile" {
+  description = "AWS profile for the account holding the parent domain's zone, for local runs. Null in CI, where parent_dns_role_arn is used."
+  type        = string
+  default     = null
+}
+
+variable "parent_dns_role_arn" {
+  description = "Role in the parent domain's account that may change its Route 53 records, assumed in CI. Null for local runs."
+  type        = string
+  default     = null
+}

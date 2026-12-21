@@ -29,6 +29,6 @@ output "deploy_role_arn" {
 }
 
 output "name_servers" {
-  description = "Add these as an NS record for the domain where its parent domain's DNS is kept."
+  description = "The zone's name servers. With parent_domain_name set, Terraform adds them to the parent zone; otherwise set them at the registrar."
   value       = aws_route53_zone.main.name_servers
 }

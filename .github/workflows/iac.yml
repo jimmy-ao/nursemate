@@ -27,7 +27,6 @@ jobs:
           terraform_version: "~> 1.17"
       - run: terraform fmt -check -recursive
       - run: terraform init -backend=false -lockfile=readonly && terraform validate
-      - run: terraform -chdir=state init -backend=false -lockfile=readonly && terraform -chdir=state validate
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: config
