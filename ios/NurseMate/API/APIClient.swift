@@ -34,6 +34,10 @@ struct APIClient: Sendable {
         try decode(await send("GET", "v1/me", token: token))
     }
 
+    func updateProfile(_ draft: ProfileDraft, token: String) async throws -> Nurse {
+        try decode(await send("PATCH", "v1/me", token: token, body: encode(draft)))
+    }
+
     func nurses(token: String) async throws -> [Nurse] {
         try decode(await send("GET", "v1/nurses", token: token))
     }

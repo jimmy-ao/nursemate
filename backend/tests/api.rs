@@ -1582,3 +1582,26 @@ async fn members_rename_the_practice_and_remove_nurses(pool: PgPool) {
             .unwrap();
     assert_eq!(removals, 2, "one entry for the practice, one for the nurse");
 }
+
+#[sqlx::test]
+async fn leaving_the_phone_out_keeps_it_and_null_removes_it(pool: PgPool) {
+    add_nurse(&pool, "Camille").await;
+    let service = service(&pool);
+    let token = sign_in(&service, "Camille").await;
+    let edit = |change: Value| {
+        send(
+            &service,
+            Method::PATCH,
+            "/v1/me",
+            Some(&token),
+            Some(change),
+        )
+    };
+    let (_, me) = edit(json!({ "phone_number": "+33199000009" })).await;
+    assert_eq!(me["phone_number"], "+33199000009");
+    let (_, me) = edit(json!({ "last_name": "Démo-Essai" })).await;
+    assert_eq!(me["phone_number"], "+33199000009");
+    let (status, me) = edit(json!({ "phone_number": null })).await;
+    assert_eq!(status, StatusCode::OK, "{me}");
+    assert!(me["phone_number"].is_null());
+}

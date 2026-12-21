@@ -43,9 +43,21 @@ pub struct Location {
 pub struct UpdateNurse {
     pub first_name: Option<String>,
     pub last_name: Option<String>,
-    pub phone_number: Option<String>,
+    /// `null` removes the number; leaving it out keeps it.
+    #[serde(default, deserialize_with = "present")]
+    #[schema(value_type = Option<String>)]
+    pub phone_number: Option<Option<String>>,
     /// Replaces the whole address.
     pub location: Option<Location>,
+}
+
+/// Tells a field sent as `null` apart from one left out.
+fn present<'de, D, T>(deserializer: D) -> Result<Option<Option<T>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    Option::deserialize(deserializer).map(Some)
 }
 
 impl UpdateNurse {
@@ -59,7 +71,7 @@ impl UpdateNurse {
                 "First and last names must be 1 to 100 characters.",
             ));
         }
-        validate::phone(self.phone_number.as_deref())?;
+        validate::phone(self.phone_number.as_ref().and_then(Option::as_deref))?;
         let address_ok = self.location.as_ref().is_none_or(|location| {
             [
                 &location.street,
@@ -117,7 +129,7 @@ pub async fn update_me(
         "UPDATE nurses SET
             first_name = COALESCE(trim($2), first_name),
             last_name = COALESCE(trim($3), last_name),
-            phone_number = COALESCE($4, phone_number),
+            phone_number = CASE WHEN $10 THEN $4 ELSE phone_number END,
             street = CASE WHEN $5 THEN $6 ELSE street END,
             postal_code = CASE WHEN $5 THEN $7 ELSE postal_code END,
             city = CASE WHEN $5 THEN $8 ELSE city END,
@@ -131,12 +143,13 @@ pub async fn update_me(
     .bind(nurse.id)
     .bind(update.first_name)
     .bind(update.last_name)
-    .bind(update.phone_number)
+    .bind(update.phone_number.clone().flatten())
     .bind(replaces_location)
     .bind(location.street)
     .bind(location.postal_code)
     .bind(location.city)
     .bind(location.country)
+    .bind(update.phone_number.is_some())
     .fetch_one(&mut *transaction)
     .await?;
     audit::record(

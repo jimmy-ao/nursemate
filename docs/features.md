@@ -1,6 +1,6 @@
 # NurseMate features and data model
 
-Status: agreed scope (2026-12-20). Built so far: demo sign-in, viewing nurses and groups, patients with their health information, treatments, scheduling cares, the personal and group calendars, handover notes, prescription photos, account deletion, starting, joining and leaving a practice, and the audit log. Open questions are listed at the end.
+Status: agreed scope (2026-12-20). Built so far: demo sign-in, viewing nurses and groups, patients with their health information, treatments, scheduling cares, the personal and group calendars, handover notes, prescription photos, editing one's profile, account deletion, starting, joining and leaving a practice, and the audit log. Open questions are listed at the end.
 
 NurseMate is for **self-employed (independent) nurses who give care at patients' homes**, working alone or as a group of nurses sharing patients.
 
@@ -110,6 +110,8 @@ Built so far: the patient's notes (with a swipe to correct one) and a Handover t
 | `email` | string | unique; used for sign-in |
 | `location` | address | the nurse's practice or base address, used to plan rounds |
 | `deleted_at` | timestamp, nullable | set when the nurse deletes their account |
+
+Profile: each nurse edits their own name, phone number and practice address from Profile, in the app (`PATCH /v1/me`). Fields left out stay as they are; `"phone_number": null` removes the number. The phone must be in international (E.164) format, which the app checks before saving. The email is the sign-in identity and is not changed here. Each change is written to the audit log.
 
 Account deletion (App Store guideline 5.1.1(v)): a nurse deletes their own account from Profile, in the app (`DELETE /v1/me`). It is refused while they still have planned cares that haven't ended (code `planned_cares_remain`) or are the only nurse of a practice that has patients who aren't archived (`only_nurse_of_practice`), so no patient is left without care. Deleting erases the nurse's name (shown as "Former nurse"), email, phone number and address, their sign-in and every session, and removes them from every practice. The row keeps its id, so the care record stays complete and attributed as the nursing rules require: cares, handover notes and prescriptions they wrote stay, shown as written by a former nurse. A database check makes sure a deleted nurse holds no contact details, and the deletion is written to the audit log. Erasing those records too follows the retention policy, not the account.
 
