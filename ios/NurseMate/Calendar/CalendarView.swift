@@ -31,6 +31,9 @@ struct CalendarView: View {
     /// The patients of the week loaded last, for the filter menu.
     @State private var patients: [Care.Patient] = []
     @State private var cities: [String] = []
+    /// Today's visits, when the signed-in nurse's week includes today.
+    @State private var round: Round?
+    @State private var isShowingRound = false
 
     var body: some View {
         NavigationStack {
@@ -44,7 +47,12 @@ struct CalendarView: View {
             .toolbar {
                 if scope == .group {
                     filterMenu
+                } else if round != nil {
+                    Button("Today’s round", systemImage: "car") { isShowingRound = true }
                 }
+            }
+            .sheet(isPresented: $isShowingRound) {
+                if let round { RoundView(round: round) }
             }
             .sheet(item: $editing) {
                 changes += 1
@@ -97,6 +105,8 @@ struct CalendarView: View {
         nurses = week.nurses
         patients = CareFilter.patients(in: week.cares)
         cities = CareFilter.cities(in: week.cares)
+        let weekRange = from..<end
+        round = scope == .mine && weekRange.contains(.now) ? Round(cares: week.cares, on: .now) : nil
         return week
     }
 

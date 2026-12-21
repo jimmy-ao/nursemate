@@ -451,6 +451,16 @@
         }
       }
     },
+    "Close": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer"
+          }
+        }
+      }
+    },
     "Code": {
       "localizations": {
         "fr": {
@@ -637,6 +647,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Version de démonstration : n’y saisissez aucune donnée réelle de patient."
+          }
+        }
+      }
+    },
+    "Directions": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Itinéraire"
           }
         }
       }
@@ -1171,6 +1191,16 @@
         }
       }
     },
+    "Next": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivant"
+          }
+        }
+      }
+    },
     "Next week": {
       "localizations": {
         "fr": {
@@ -1257,6 +1287,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucun traitement"
+          }
+        }
+      }
+    },
+    "No visits today": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune visite aujourd’hui"
           }
         }
       }
@@ -1891,6 +1931,16 @@
         }
       }
     },
+    "Stop %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêt %lld"
+          }
+        }
+      }
+    },
     "Street": {
       "localizations": {
         "fr": {
@@ -2097,6 +2147,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aujourd’hui"
+          }
+        }
+      }
+    },
+    "Today’s round": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tournée du jour"
           }
         }
       }
@@ -2357,6 +2417,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Votre point de départ pour les tournées. Les autres infirmiers de vos cabinets peuvent la voir."
+          }
+        }
+      }
+    },
+    "Your cares that start today show here, in order.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos soins qui commencent aujourd’hui s’affichent ici, dans l’ordre."
           }
         }
       }
