@@ -1,6 +1,7 @@
-# The Rust API on ECS Fargate (Graviton) in private subnets, behind an
-# Application Load Balancer with its own WAF. CloudFront is not in front of
-# the API, so no global cache ever carries health data.
+# The Rust API on AWS Lambda (Graviton) in private subnets, behind a
+# regional API Gateway with its own WAF. CloudFront is not in front of the
+# API, so no global cache ever carries health data. The image is the same
+# Axum server that runs locally, with the Lambda Web Adapter.
 
 resource "aws_ecr_repository" "api" {
   name                 = "${local.name}-api"
@@ -34,22 +35,37 @@ resource "aws_cloudwatch_log_group" "api" {
   kms_key_id        = aws_kms_key.logs.arn
 }
 
-resource "aws_ecs_cluster" "main" {
-  name = local.name
+resource "aws_ecr_repository_policy" "api" {
+  repository = aws_ecr_repository.api.name
+  policy     = data.aws_iam_policy_document.ecr_lambda.json
+}
 
-  setting {
-    name  = "containerInsights"
-    value = "enhanced"
+# Lambda pulls the image when the function is created or updated.
+data "aws_iam_policy_document" "ecr_lambda" {
+  statement {
+    sid     = "LambdaPullsImage"
+    actions = ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["lambda.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringLike"
+      variable = "aws:sourceArn"
+      values   = ["arn:${data.aws_partition.current.partition}:lambda:${data.aws_region.current.region}:${local.account_id}:function:${local.name}-api"]
+    }
   }
 }
 
-data "aws_iam_policy_document" "ecs_assume" {
+data "aws_iam_policy_document" "lambda_assume" {
   statement {
     actions = ["sts:AssumeRole"]
 
     principals {
       type        = "Service"
-      identifiers = ["ecs-tasks.amazonaws.com"]
+      identifiers = ["lambda.amazonaws.com"]
     }
 
     condition {
@@ -60,27 +76,19 @@ data "aws_iam_policy_document" "ecs_assume" {
   }
 }
 
-# Used by ECS to start the task: pull the image, read the database secret,
-# write logs.
-resource "aws_iam_role" "api_execution" {
-  name               = "${local.name}-api-execution"
-  assume_role_policy = data.aws_iam_policy_document.ecs_assume.json
+# Used by the API: its logs, the database secret and prescription photos.
+resource "aws_iam_role" "api" {
+  name               = "${local.name}-api"
+  assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
 }
 
-data "aws_iam_policy_document" "api_execution" {
-  statement {
-    sid       = "PullImage"
-    actions   = ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"]
-    resources = [aws_ecr_repository.api.arn]
-  }
+# Network interfaces in the private subnets (AWS managed policy).
+resource "aws_iam_role_policy_attachment" "api_vpc" {
+  role       = aws_iam_role.api.name
+  policy_arn = "arn:${data.aws_partition.current.partition}:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
+}
 
-  statement {
-    sid = "SignInToEcr"
-    # This action has no resource-level permissions.
-    actions   = ["ecr:GetAuthorizationToken"]
-    resources = ["*"]
-  }
-
+data "aws_iam_policy_document" "api" {
   statement {
     sid       = "WriteLogs"
     actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
@@ -90,28 +98,9 @@ data "aws_iam_policy_document" "api_execution" {
   statement {
     sid       = "ReadDatabaseSecret"
     actions   = ["secretsmanager:GetSecretValue"]
-    resources = [aws_db_instance.main.master_user_secret[0].secret_arn]
+    resources = [aws_rds_cluster.main.master_user_secret[0].secret_arn]
   }
 
-  statement {
-    sid       = "DecryptWithDataKey"
-    actions   = ["kms:Decrypt"]
-    resources = [aws_kms_key.data.arn]
-  }
-}
-
-resource "aws_iam_role_policy" "api_execution" {
-  role   = aws_iam_role.api_execution.id
-  policy = data.aws_iam_policy_document.api_execution.json
-}
-
-# Used by the API itself: prescription photos only.
-resource "aws_iam_role" "api_task" {
-  name               = "${local.name}-api-task"
-  assume_role_policy = data.aws_iam_policy_document.ecs_assume.json
-}
-
-data "aws_iam_policy_document" "api_task" {
   statement {
     sid       = "PrescriptionPhotos"
     actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
@@ -128,102 +117,28 @@ data "aws_iam_policy_document" "api_task" {
   }
 
   statement {
-    sid       = "EncryptPhotos"
+    sid       = "UseDataKey"
     actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
     resources = [aws_kms_key.data.arn]
   }
-}
 
-resource "aws_iam_role_policy" "api_task" {
-  role   = aws_iam_role.api_task.id
-  policy = data.aws_iam_policy_document.api_task.json
-}
-
-resource "aws_ecs_task_definition" "api" {
-  family                   = "${local.name}-api"
-  requires_compatibilities = ["FARGATE"]
-  network_mode             = "awsvpc"
-  cpu                      = local.api_cpu
-  memory                   = local.api_memory
-  execution_role_arn       = aws_iam_role.api_execution.arn
-  task_role_arn            = aws_iam_role.api_task.arn
-
-  runtime_platform {
-    operating_system_family = "LINUX"
-    cpu_architecture        = "ARM64"
+  statement {
+    sid = "Traces"
+    # These actions have no resource-level permissions.
+    actions   = ["xray:PutTraceSegments", "xray:PutTelemetryRecords"]
+    resources = ["*"]
   }
-
-  container_definitions = jsonencode([{
-    name                   = "api"
-    image                  = "${aws_ecr_repository.api.repository_url}:${var.api_image_tag}"
-    essential              = true
-    readonlyRootFilesystem = true
-    user                   = "65532"
-    portMappings           = [{ containerPort = 8080, protocol = "tcp" }]
-    environment = [
-      # The build phase signs in with demo passwords, which only run in
-      # development. Production waits for Pro Santé Connect.
-      { name = "APP_ENV", value = local.production ? "production" : "development" },
-      { name = "AWS_REGION", value = data.aws_region.current.region },
-      { name = "S3_BUCKET", value = module.prescriptions_bucket.id },
-      { name = "DATABASE_HOST", value = aws_db_instance.main.address },
-      { name = "DATABASE_PORT", value = tostring(aws_db_instance.main.port) },
-      { name = "DATABASE_NAME", value = aws_db_instance.main.db_name },
-    ]
-    secrets = [
-      { name = "DATABASE_USER", valueFrom = "${aws_db_instance.main.master_user_secret[0].secret_arn}:username::" },
-      { name = "DATABASE_PASSWORD", valueFrom = "${aws_db_instance.main.master_user_secret[0].secret_arn}:password::" },
-    ]
-    logConfiguration = {
-      logDriver = "awslogs"
-      options = {
-        awslogs-group         = aws_cloudwatch_log_group.api.name
-        awslogs-region        = data.aws_region.current.region
-        awslogs-stream-prefix = "api"
-      }
-    }
-  }])
 }
 
-resource "aws_security_group" "load_balancer" {
-  name        = "${local.name}-load-balancer"
-  description = "HTTPS from the internet to the API load balancer"
-  vpc_id      = aws_vpc.main.id
-}
-
-resource "aws_vpc_security_group_ingress_rule" "load_balancer" {
-  for_each = { https = 443, http_redirect = 80 }
-
-  security_group_id = aws_security_group.load_balancer.id
-  description       = each.key
-  cidr_ipv4         = "0.0.0.0/0"
-  ip_protocol       = "tcp"
-  from_port         = each.value
-  to_port           = each.value
-}
-
-resource "aws_vpc_security_group_egress_rule" "load_balancer_to_api" {
-  security_group_id            = aws_security_group.load_balancer.id
-  description                  = "To the API tasks"
-  referenced_security_group_id = aws_security_group.api.id
-  ip_protocol                  = "tcp"
-  from_port                    = 8080
-  to_port                      = 8080
+resource "aws_iam_role_policy" "api" {
+  role   = aws_iam_role.api.id
+  policy = data.aws_iam_policy_document.api.json
 }
 
 resource "aws_security_group" "api" {
   name        = "${local.name}-api"
-  description = "API tasks"
+  description = "API function: no inbound traffic"
   vpc_id      = aws_vpc.main.id
-}
-
-resource "aws_vpc_security_group_ingress_rule" "api_from_load_balancer" {
-  security_group_id            = aws_security_group.api.id
-  description                  = "From the load balancer"
-  referenced_security_group_id = aws_security_group.load_balancer.id
-  ip_protocol                  = "tcp"
-  from_port                    = 8080
-  to_port                      = 8080
 }
 
 resource "aws_vpc_security_group_egress_rule" "api_to_database" {
@@ -237,7 +152,7 @@ resource "aws_vpc_security_group_egress_rule" "api_to_database" {
 
 resource "aws_vpc_security_group_egress_rule" "api_to_endpoints" {
   security_group_id            = aws_security_group.api.id
-  description                  = "HTTPS to ECR, logs and Secrets Manager endpoints"
+  description                  = "HTTPS to the Secrets Manager endpoint"
   referenced_security_group_id = aws_security_group.endpoints.id
   ip_protocol                  = "tcp"
   from_port                    = 443
@@ -251,85 +166,6 @@ resource "aws_vpc_security_group_egress_rule" "api_to_s3" {
   ip_protocol       = "tcp"
   from_port         = 443
   to_port           = 443
-}
-
-module "load_balancer_logs" {
-  source = "./modules/private_bucket"
-  name   = "${local.name}-lb-logs-${local.account_id}"
-  # Load balancer access logs only support S3-managed keys. They hold paths
-  # with ids, never request bodies.
-  kms_key_arn       = null
-  policy_statements = data.aws_iam_policy_document.load_balancer_logs.json
-}
-
-data "aws_iam_policy_document" "load_balancer_logs" {
-  statement {
-    sid       = "LoadBalancerWritesLogs"
-    actions   = ["s3:PutObject"]
-    resources = ["arn:${data.aws_partition.current.partition}:s3:::${local.name}-lb-logs-${local.account_id}/api/AWSLogs/${local.account_id}/*"]
-
-    principals {
-      type        = "Service"
-      identifiers = ["logdelivery.elasticloadbalancing.amazonaws.com"]
-    }
-  }
-}
-
-resource "aws_s3_bucket_lifecycle_configuration" "load_balancer_logs" {
-  bucket = module.load_balancer_logs.id
-
-  rule {
-    id     = "expire"
-    status = "Enabled"
-    filter {}
-
-    expiration {
-      days = 365
-    }
-
-    noncurrent_version_expiration {
-      noncurrent_days = 1
-    }
-
-    abort_incomplete_multipart_upload {
-      days_after_initiation = 1
-    }
-  }
-}
-
-# The API is meant to be reached from the nurses' phones.
-#trivy:ignore:AWS-0053
-resource "aws_lb" "api" {
-  name                       = "${local.name}-api"
-  load_balancer_type         = "application"
-  subnets                    = aws_subnet.public[*].id
-  security_groups            = [aws_security_group.load_balancer.id]
-  drop_invalid_header_fields = true
-  enable_deletion_protection = local.production
-
-  access_logs {
-    bucket  = module.load_balancer_logs.id
-    prefix  = "api"
-    enabled = true
-  }
-}
-
-resource "aws_lb_target_group" "api" {
-  name        = "${local.name}-api"
-  port        = 8080
-  protocol    = "HTTP"
-  target_type = "ip"
-  vpc_id      = aws_vpc.main.id
-
-  deregistration_delay = 30
-
-  health_check {
-    path                = "/health"
-    matcher             = "200"
-    interval            = 15
-    healthy_threshold   = 2
-    unhealthy_threshold = 3
-  }
 }
 
 resource "aws_acm_certificate" "api" {
@@ -359,33 +195,210 @@ resource "aws_acm_certificate_validation" "api" {
   validation_record_fqdns = [for record in aws_route53_record.api_validation : record.fqdn]
 }
 
-resource "aws_lb_listener" "https" {
-  load_balancer_arn = aws_lb.api.arn
-  port              = 443
-  protocol          = "HTTPS"
-  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-Res-2021-06"
-  certificate_arn   = aws_acm_certificate_validation.api.certificate_arn
+resource "aws_lambda_function" "api" {
+  #checkov:skip=CKV_AWS_116:Called synchronously by API Gateway, so a dead-letter queue would never receive anything.
+  #checkov:skip=CKV_AWS_272:Code signing applies to zip packages; the image is scanned in ECR and its tags are immutable.
+  function_name = "${local.name}-api"
+  role          = aws_iam_role.api.arn
+  package_type  = "Image"
+  image_uri     = "${aws_ecr_repository.api.repository_url}:${var.api_image_tag}"
+  architectures = ["arm64"]
+  memory_size   = local.production ? 1024 : 512
+  # API Gateway gives up after 29 seconds.
+  timeout = 29
+  # Caps open database connections: two per running copy.
+  reserved_concurrent_executions = local.production ? 50 : 10
+  kms_key_arn                    = aws_kms_key.data.arn
 
-  default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.api.arn
+  vpc_config {
+    subnet_ids         = aws_subnet.app[*].id
+    security_group_ids = [aws_security_group.api.id]
+  }
+
+  environment {
+    variables = {
+      # The build phase signs in with demo passwords, which only run in
+      # development. Production waits for Pro Santé Connect.
+      APP_ENV                  = local.production ? "production" : "development"
+      S3_BUCKET                = module.prescriptions_bucket.id
+      DATABASE_HOST            = aws_rds_cluster.main.endpoint
+      DATABASE_PORT            = tostring(aws_rds_cluster.main.port)
+      DATABASE_NAME            = aws_rds_cluster.main.database_name
+      DATABASE_SECRET_ARN      = aws_rds_cluster.main.master_user_secret[0].secret_arn
+      DATABASE_MAX_CONNECTIONS = "2"
+    }
+  }
+
+  logging_config {
+    log_format = "Text"
+    log_group  = aws_cloudwatch_log_group.api.name
+  }
+
+  tracing_config {
+    mode = "Active"
+  }
+
+  depends_on = [aws_iam_role_policy.api, aws_iam_role_policy_attachment.api_vpc, aws_ecr_repository_policy.api]
+}
+
+# Regional API Gateway. Every request goes to the function, which signs in
+# and authorizes it: the API never trusts the client.
+resource "aws_api_gateway_rest_api" "api" {
+  name                         = "${local.name}-api"
+  disable_execute_api_endpoint = true
+
+  endpoint_configuration {
+    types = ["REGIONAL"]
+  }
+
+  lifecycle {
+    create_before_destroy = true
   }
 }
 
-resource "aws_lb_listener" "http" {
-  load_balancer_arn = aws_lb.api.arn
-  port              = 80
-  protocol          = "HTTP"
+resource "aws_api_gateway_resource" "proxy" {
+  rest_api_id = aws_api_gateway_rest_api.api.id
+  parent_id   = aws_api_gateway_rest_api.api.root_resource_id
+  path_part   = "{proxy+}"
+}
 
-  default_action {
-    type = "redirect"
-
-    redirect {
-      port        = "443"
-      protocol    = "HTTPS"
-      status_code = "HTTP_301"
-    }
+locals {
+  api_resources = {
+    root  = aws_api_gateway_rest_api.api.root_resource_id
+    proxy = aws_api_gateway_resource.proxy.id
   }
+}
+
+resource "aws_api_gateway_method" "api" {
+  #checkov:skip=CKV_AWS_59:The API authenticates and authorizes every request itself.
+  #checkov:skip=CKV2_AWS_53:The API validates every request body itself.
+  for_each = local.api_resources
+
+  rest_api_id   = aws_api_gateway_rest_api.api.id
+  resource_id   = each.value
+  http_method   = "ANY"
+  authorization = "NONE"
+}
+
+resource "aws_api_gateway_integration" "api" {
+  for_each = local.api_resources
+
+  rest_api_id             = aws_api_gateway_rest_api.api.id
+  resource_id             = each.value
+  http_method             = aws_api_gateway_method.api[each.key].http_method
+  type                    = "AWS_PROXY"
+  integration_http_method = "POST"
+  uri                     = aws_lambda_function.api.invoke_arn
+  timeout_milliseconds    = 29000
+}
+
+resource "aws_lambda_permission" "api_gateway" {
+  statement_id  = "ApiGatewayInvokes"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.api.function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_api_gateway_rest_api.api.execution_arn}/*/*"
+}
+
+resource "aws_api_gateway_deployment" "api" {
+  rest_api_id = aws_api_gateway_rest_api.api.id
+
+  triggers = {
+    redeployment = sha1(jsonencode([aws_api_gateway_method.api, aws_api_gateway_integration.api]))
+  }
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+resource "aws_cloudwatch_log_group" "api_access" {
+  name              = "/${local.name}/api-access"
+  retention_in_days = 365
+  kms_key_id        = aws_kms_key.logs.arn
+}
+
+# Lets API Gateway write its logs. This is a setting of the whole account
+# in this Region.
+resource "aws_iam_role" "api_gateway_logs" {
+  name = "${local.name}-api-gateway-logs"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Action    = "sts:AssumeRole"
+      Principal = { Service = "apigateway.amazonaws.com" }
+      Condition = { StringEquals = { "aws:SourceAccount" = local.account_id } }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "api_gateway_logs" {
+  role       = aws_iam_role.api_gateway_logs.name
+  policy_arn = "arn:${data.aws_partition.current.partition}:iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs"
+}
+
+resource "aws_api_gateway_account" "main" {
+  cloudwatch_role_arn = aws_iam_role.api_gateway_logs.arn
+}
+
+resource "aws_api_gateway_stage" "api" {
+  #checkov:skip=CKV_AWS_120:No response caching: responses hold health data.
+  #checkov:skip=CKV2_AWS_51:The iOS app connects directly, without client certificates.
+  rest_api_id          = aws_api_gateway_rest_api.api.id
+  deployment_id        = aws_api_gateway_deployment.api.id
+  stage_name           = "live"
+  xray_tracing_enabled = true
+
+  # Request ids, paths (which hold ids only), status and timing. Never
+  # bodies, query strings or headers.
+  access_log_settings {
+    destination_arn = aws_cloudwatch_log_group.api_access.arn
+    format = jsonencode({
+      requestId = "$context.requestId"
+      ip        = "$context.identity.sourceIp"
+      method    = "$context.httpMethod"
+      path      = "$context.path"
+      status    = "$context.status"
+      latencyMs = "$context.responseLatency"
+      wafStatus = "$context.waf.status"
+    })
+  }
+
+  depends_on = [aws_api_gateway_account.main]
+}
+
+resource "aws_api_gateway_method_settings" "api" {
+  #checkov:skip=CKV_AWS_225:No response caching: responses hold health data.
+  rest_api_id = aws_api_gateway_rest_api.api.id
+  stage_name  = aws_api_gateway_stage.api.stage_name
+  method_path = "*/*"
+
+  settings {
+    metrics_enabled = true
+    # Errors only, and never request or response bodies.
+    logging_level          = "ERROR"
+    data_trace_enabled     = false
+    throttling_burst_limit = 100
+    throttling_rate_limit  = 50
+    caching_enabled        = false
+  }
+}
+
+resource "aws_api_gateway_domain_name" "api" {
+  domain_name              = local.api_domain
+  regional_certificate_arn = aws_acm_certificate_validation.api.certificate_arn
+  security_policy          = "TLS_1_2"
+
+  endpoint_configuration {
+    types = ["REGIONAL"]
+  }
+}
+
+resource "aws_api_gateway_base_path_mapping" "api" {
+  api_id      = aws_api_gateway_rest_api.api.id
+  stage_name  = aws_api_gateway_stage.api.stage_name
+  domain_name = aws_api_gateway_domain_name.api.domain_name
 }
 
 resource "aws_route53_record" "api" {
@@ -394,67 +407,9 @@ resource "aws_route53_record" "api" {
   type    = "A"
 
   alias {
-    name                   = aws_lb.api.dns_name
-    zone_id                = aws_lb.api.zone_id
-    evaluate_target_health = true
-  }
-}
-
-resource "aws_ecs_service" "api" {
-  name                   = "api"
-  cluster                = aws_ecs_cluster.main.id
-  task_definition        = aws_ecs_task_definition.api.arn
-  desired_count          = local.api_count
-  launch_type            = "FARGATE"
-  propagate_tags         = "SERVICE"
-  enable_execute_command = false
-
-  network_configuration {
-    subnets          = aws_subnet.app[*].id
-    security_groups  = [aws_security_group.api.id]
-    assign_public_ip = false
-  }
-
-  load_balancer {
-    target_group_arn = aws_lb_target_group.api.arn
-    container_name   = "api"
-    container_port   = 8080
-  }
-
-  deployment_circuit_breaker {
-    enable   = true
-    rollback = true
-  }
-
-  depends_on = [aws_lb_listener.https]
-
-  lifecycle {
-    # Autoscaling changes the count.
-    ignore_changes = [desired_count]
-  }
-}
-
-resource "aws_appautoscaling_target" "api" {
-  service_namespace  = "ecs"
-  resource_id        = "service/${aws_ecs_cluster.main.name}/${aws_ecs_service.api.name}"
-  scalable_dimension = "ecs:service:DesiredCount"
-  min_capacity       = local.api_count
-  max_capacity       = local.api_count * 3
-}
-
-resource "aws_appautoscaling_policy" "api_cpu" {
-  name               = "${local.name}-api-cpu"
-  policy_type        = "TargetTrackingScaling"
-  service_namespace  = aws_appautoscaling_target.api.service_namespace
-  resource_id        = aws_appautoscaling_target.api.resource_id
-  scalable_dimension = aws_appautoscaling_target.api.scalable_dimension
-
-  target_tracking_scaling_policy_configuration {
-    target_value = 60
-
-    predefined_metric_specification {
-      predefined_metric_type = "ECSServiceAverageCPUUtilization"
-    }
+    name                   = aws_api_gateway_domain_name.api.regional_domain_name
+    zone_id                = aws_api_gateway_domain_name.api.regional_zone_id
+    evaluate_target_health = false
   }
 }
 
@@ -523,6 +478,6 @@ resource "aws_wafv2_web_acl" "api" {
 }
 
 resource "aws_wafv2_web_acl_association" "api" {
-  resource_arn = aws_lb.api.arn
+  resource_arn = aws_api_gateway_stage.api.arn
   web_acl_arn  = aws_wafv2_web_acl.api.arn
 }

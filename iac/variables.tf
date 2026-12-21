@@ -25,20 +25,8 @@ variable "monthly_budget_usd" {
 }
 
 variable "api_image_tag" {
-  description = "Tag of the API image in ECR to run. Tags are immutable, so each release has its own."
+  description = "Tag of the API image in ECR that Lambda runs. Tags are immutable, so each release has its own."
   type        = string
-}
-
-variable "api_desired_count" {
-  description = "API tasks to run. Null picks 2 in prod (one per Availability Zone) and 1 in dev."
-  type        = number
-  default     = null
-}
-
-variable "db_instance_class" {
-  description = "RDS instance size (Graviton). Null picks db.t4g.small in prod and db.t4g.micro in dev."
-  type        = string
-  default     = null
 }
 
 variable "github_repository" {

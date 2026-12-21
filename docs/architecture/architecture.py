@@ -9,12 +9,12 @@ Regenerate after any architecture change (requires Graphviz: `brew install graph
 Outputs architecture.png next to this file.
 """
 from diagrams import Cluster, Diagram, Edge
-from diagrams.aws.compute import ECR, Fargate
-from diagrams.aws.database import RDS
+from diagrams.aws.compute import ECR, Lambda
+from diagrams.aws.database import Aurora
 from diagrams.aws.management import Cloudtrail, Cloudwatch
 from diagrams.aws.network import Endpoint
 from diagrams.aws.storage import Backup
-from diagrams.aws.network import ALB, CloudFront, Route53
+from diagrams.aws.network import APIGateway, CloudFront, Route53
 from diagrams.aws.security import ACM, WAF, Cognito, Guardduty, KMS, SecretsManager
 from diagrams.aws.storage import S3
 from diagrams.generic.device import Mobile
@@ -60,18 +60,17 @@ with Diagram(
         rx = S3("S3 prescriptions\n(private, KMS, versioned)")
         auth = Cognito("Cognito (proposed)\nfederated with\nPro Santé Connect")
 
-        with Cluster("VPC"):
-            with Cluster("Public subnets"):
-                api_waf = WAF("AWS WAF\n(API)")
-                alb = ALB("Application\nLoad Balancer")
-            with Cluster("Private subnets (Multi-AZ)"):
-                api = Fargate("Rust API\n(Axum) on ECS Fargate\n(Graviton)")
-                db = RDS("RDS PostgreSQL\nMulti-AZ in prod, encrypted, TLS")
-                endpoints = Endpoint("VPC endpoints\n(S3, ECR, logs,\nSecrets Manager)\nno internet route")
+        api_waf = WAF("AWS WAF\n(API)")
+        gateway = APIGateway("API Gateway\n(regional)")
+
+        with Cluster("VPC, private subnets only, no internet route"):
+            api = Lambda("Rust API (Axum)\non Lambda (Graviton)")
+            db = Aurora("Aurora PostgreSQL\nServerless v2, encrypted, TLS\n(pauses when idle in dev)")
+            endpoints = Endpoint("VPC endpoints\n(S3 gateway,\nSecrets Manager)")
 
         with Cluster("Security and operations"):
             secrets = SecretsManager("Secrets Manager")
-            kms = KMS("KMS\n(encrypts RDS, S3, secrets)")
+            kms = KMS("KMS\n(encrypts Aurora, S3, secrets)")
             ecr = ECR("ECR\n(container images)")
             logs = Cloudwatch("CloudWatch\nlogs, metrics, alarms")
             trail = Cloudtrail("CloudTrail")
@@ -85,14 +84,14 @@ with Diagram(
     cert - Edge(style="dotted") - cdn
     cdn >> Edge(label="static site") >> site
     # CloudFront must never carry health data, so the API has its own entry point.
-    dns >> Edge(label="API") >> api_waf >> alb
-    cert - Edge(style="dotted") - alb
+    dns >> Edge(label="API") >> api_waf >> gateway
+    cert - Edge(style="dotted") - gateway
     nurses >> Edge(label="sign in", style="dashed") >> auth
     auth >> Edge(label="OIDC", style="dashed") >> psc
-    alb >> api >> Edge(label="SQLx, TLS") >> db
+    gateway >> Edge(label="invokes") >> api >> Edge(label="SQLx, TLS") >> db
     api >> Edge(label="verify JWT", style="dashed") >> auth
     api >> Edge(style="dashed") >> secrets
-    ecr >> Edge(style="dashed") >> api
+    ecr >> Edge(label="image", style="dashed") >> api
     nurses >> Edge(label="prescription photo\n(pre-signed URL)", color="darkgreen") >> rx
     api >> Edge(label="issues pre-signed URLs,\nchecks uploads", style="dashed", color="darkgreen") >> rx
     terraform >> Edge(label="state, TLS", style="dashed") >> state

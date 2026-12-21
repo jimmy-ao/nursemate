@@ -11,8 +11,6 @@ skip-check:
   # S3 server access logs would only repeat. (Adding them is a later step.)
   - CKV_AWS_18
   - CKV2_AWS_62
-  # Port 80 on the API load balancer only redirects to HTTPS.
-  - CKV_AWS_260
   # The support pages are public worldwide, from one bucket.
   - CKV_AWS_374
   - CKV_AWS_310
@@ -20,6 +18,7 @@ skip-check:
   # a dynamic block that checkov does not read.
   - CKV2_AWS_47
   - CKV2_AWS_76
+  - CKV2_AWS_77
   # One account and one region per environment.
   - CKV2_AWS_3
   - CKV_AWS_394

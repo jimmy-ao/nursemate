@@ -23,6 +23,11 @@ output "api_repository_url" {
   value       = aws_ecr_repository.api.repository_url
 }
 
+output "api_function_name" {
+  description = "Lambda function to update with a new image."
+  value       = aws_lambda_function.api.function_name
+}
+
 output "deploy_role_arn" {
   description = "Role that GitHub Actions on main assumes to deploy."
   value       = aws_iam_role.deploy.arn

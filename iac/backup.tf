@@ -83,7 +83,7 @@ resource "aws_backup_selection" "main" {
   plan_id      = aws_backup_plan.main.id
   iam_role_arn = aws_iam_role.backup.arn
   resources = [
-    aws_db_instance.main.arn,
+    aws_rds_cluster.main.arn,
     module.prescriptions_bucket.arn,
   ]
 }

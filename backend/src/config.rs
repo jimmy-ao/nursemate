@@ -18,7 +18,11 @@ pub enum ConfigError {
 
 // No Debug: the database settings hold a password.
 pub struct Config {
+    /// Without username and password when `database_secret` is set.
     pub database: PgConnectOptions,
+    /// In AWS: the RDS-managed secret that holds the username and password.
+    pub database_secret: Option<String>,
+    pub database_max_connections: u32,
     pub bind_addr: SocketAddr,
     development: bool,
 }
@@ -26,8 +30,17 @@ pub struct Config {
 impl Config {
     pub fn from_env() -> Result<Self, ConfigError> {
         let bind_addr = env::var("BIND_ADDR").unwrap_or_else(|_| "127.0.0.1:8080".into());
+        let database_secret = env::var("DATABASE_SECRET_ARN").ok();
+        let database_max_connections = match env::var("DATABASE_MAX_CONNECTIONS") {
+            Ok(value) => value
+                .parse()
+                .map_err(|_| ConfigError::Invalid("DATABASE_MAX_CONNECTIONS"))?,
+            Err(_) => 10,
+        };
         Ok(Self {
-            database: database()?,
+            database: database(database_secret.is_some())?,
+            database_secret,
+            database_max_connections,
             bind_addr: bind_addr
                 .parse()
                 .map_err(|_| ConfigError::Invalid("BIND_ADDR"))?,
@@ -45,9 +58,10 @@ impl Config {
     }
 }
 
-/// `DATABASE_URL` locally. In AWS, ECS passes the parts, with the password
-/// from Secrets Manager, and the connection must verify the RDS certificate.
-fn database() -> Result<PgConnectOptions, ConfigError> {
+/// `DATABASE_URL` locally. In AWS the parts come one by one, the username and
+/// password are read from Secrets Manager at start-up (see `database`), and
+/// the connection must verify the RDS certificate.
+fn database(from_secret: bool) -> Result<PgConnectOptions, ConfigError> {
     if let Ok(url) = env::var("DATABASE_URL") {
         return url
             .parse()
@@ -59,14 +73,18 @@ fn database() -> Result<PgConnectOptions, ConfigError> {
             .map_err(|_| ConfigError::Invalid("DATABASE_PORT"))?,
         Err(_) => 5432,
     };
-    Ok(PgConnectOptions::new()
+    let options = PgConnectOptions::new()
         .host(&required("DATABASE_HOST")?)
         .port(port)
         .database(&required("DATABASE_NAME")?)
-        .username(&required("DATABASE_USER")?)
-        .password(&required("DATABASE_PASSWORD")?)
         .ssl_mode(PgSslMode::VerifyFull)
-        .ssl_root_cert(PathBuf::from(required("DATABASE_CA_FILE")?)))
+        .ssl_root_cert(PathBuf::from(required("DATABASE_CA_FILE")?));
+    if from_secret {
+        return Ok(options);
+    }
+    Ok(options
+        .username(&required("DATABASE_USER")?)
+        .password(&required("DATABASE_PASSWORD")?))
 }
 
 pub fn required(name: &'static str) -> Result<String, ConfigError> {
