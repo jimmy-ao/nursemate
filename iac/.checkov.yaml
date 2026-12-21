@@ -1,0 +1,31 @@
+# Checks skipped on purpose, with the reason. Run: uvx checkov -d iac
+skip-check:
+  # Key policies always name "*" as their resource (the key itself).
+  - CKV_AWS_109
+  - CKV_AWS_111
+  - CKV_AWS_356
+  # Prescription photos are backed up to Frankfurt by AWS Backup instead of
+  # replication; the other buckets hold logs or rebuildable files.
+  - CKV_AWS_144
+  # CloudTrail data events record every access to prescription photos, which
+  # S3 server access logs would only repeat. (Adding them is a later step.)
+  - CKV_AWS_18
+  - CKV2_AWS_62
+  # Port 80 on the API load balancer only redirects to HTTPS.
+  - CKV_AWS_260
+  # The support pages are public worldwide, from one bucket.
+  - CKV_AWS_374
+  - CKV_AWS_310
+  # AWSManagedRulesKnownBadInputsRuleSet, which blocks Log4j, is set through
+  # a dynamic block that checkov does not read.
+  - CKV2_AWS_47
+  - CKV2_AWS_76
+  # One account and one region per environment.
+  - CKV2_AWS_3
+  - CKV_AWS_394
+  # The trail goes to S3 and GuardDuty; CloudWatch and SNS for it come later.
+  - CKV2_AWS_10
+  - CKV_AWS_252
+  # Later steps, listed in iac/README.md: WAF and CloudFront access logs.
+  - CKV2_AWS_31
+  - CKV_AWS_86

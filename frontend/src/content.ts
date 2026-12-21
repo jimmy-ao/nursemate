@@ -55,7 +55,23 @@ export const content: Record<Language, SiteContent> = {
         sections: [
           {
             title: 'Données utilisées',
-            body: 'La version de démonstration ne contient que des données fictives : profils d’infirmiers, cabinets et journal des accès.',
+            body: 'La version de démonstration ne contient que des données fictives : profils d’infirmiers et cabinets, patients et leurs informations de santé, traitements et soins planifiés, transmissions entre infirmiers, photos d’ordonnances, et le journal des accès.',
+          },
+          {
+            title: 'Qui peut voir les données d’un patient',
+            body: 'Seuls les infirmiers du cabinet qui suit le patient y ont accès. Chaque consultation ou modification est enregistrée dans un journal des accès.',
+          },
+          {
+            title: 'Appareil photo et photos',
+            body: 'L’application demande l’accès à l’appareil photo uniquement pour photographier une ordonnance. Elle retire la position et les autres métadonnées de la photo avant l’envoi, et ne l’enregistre ni dans votre photothèque ni dans iCloud.',
+          },
+          {
+            title: 'Hébergement et sécurité',
+            body: 'Les données sont chiffrées pendant leur transfert et leur stockage. Avant toute donnée réelle, elles seront hébergées en France chez un hébergeur certifié HDS (hébergeur de données de santé), et leurs sauvegardes resteront dans l’Union européenne.',
+          },
+          {
+            title: 'Vos droits',
+            body: 'Vous pourrez accéder à vos données, les corriger et demander leur suppression, ainsi que celle de votre compte. Les modalités et le contact seront publiés ici avant la sortie de l’application.',
           },
           {
             title: 'Publicité et suivi',
@@ -107,7 +123,23 @@ export const content: Record<Language, SiteContent> = {
         sections: [
           {
             title: 'Data we use',
-            body: 'The demo version holds only made-up data: nurse profiles, practices and an access log.',
+            body: 'The demo version holds only made-up data: nurse profiles and practices, patients and their health information, treatments and scheduled care, handover notes between nurses, photos of prescriptions, and an access log.',
+          },
+          {
+            title: 'Who can see a patient’s data',
+            body: 'Only the nurses of the practice caring for the patient. Every view or change is recorded in an access log.',
+          },
+          {
+            title: 'Camera and photos',
+            body: 'The app asks for the camera only to photograph a prescription. It removes the location and other metadata from the photo before sending it, and never saves it to your photo library or iCloud.',
+          },
+          {
+            title: 'Hosting and security',
+            body: 'Data is encrypted in transit and at rest. Before any real data, it will be hosted in France by a certified health data host (HDS), and its backups will stay in the European Union.',
+          },
+          {
+            title: 'Your rights',
+            body: 'You will be able to see your data, correct it, and ask for it and your account to be deleted. How to do so, and who to contact, will be published here before the app is released.',
           },
           {
             title: 'Advertising and tracking',

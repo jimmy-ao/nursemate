@@ -1,8 +1,13 @@
 use std::{error::Error, sync::Arc};
 
 use nursemate_api::{
-    AppState, MIGRATOR, app, auth::DemoPasswordProvider, config::Config, photos::S3PhotoStore,
+    AppState, MIGRATOR, app,
+    auth::DemoPasswordProvider,
+    config::Config,
+    photos::{PhotoStore, S3PhotoStore},
+    routes::prescriptions,
 };
+use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
 use tokio::net::TcpListener;
 use tracing_subscriber::EnvFilter;
@@ -22,16 +27,20 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     let pool = PgPoolOptions::new()
         .max_connections(10)
-        .connect(&config.database_url)
+        .connect_with(config.database.clone())
         .await?;
     MIGRATOR.run(&pool).await?;
 
     let photos = S3PhotoStore::from_env(&config).await?;
-    // Development only: in AWS the bucket is created by Terraform.
-    photos.create_bucket().await?;
+    // Only the local stand-in: in AWS the bucket is created by Terraform.
+    if photos.is_local() {
+        photos.create_bucket().await?;
+    }
+    let photos: Arc<dyn PhotoStore> = Arc::new(photos);
+    tokio::spawn(remove_expired_uploads(pool.clone(), photos.clone()));
     let state = AppState {
         identity: Arc::new(DemoPasswordProvider::new(pool.clone())?),
-        photos: Arc::new(photos),
+        photos,
         pool,
     };
     let listener = TcpListener::bind(config.bind_addr).await?;
@@ -40,6 +49,19 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .with_graceful_shutdown(shutdown())
         .await?;
     Ok(())
+}
+
+/// Every ten minutes, removes photos that were never completed.
+async fn remove_expired_uploads(pool: PgPool, photos: Arc<dyn PhotoStore>) {
+    let mut every = tokio::time::interval(std::time::Duration::from_secs(600));
+    loop {
+        every.tick().await;
+        match prescriptions::remove_expired_uploads(&pool, photos.as_ref()).await {
+            Ok(0) => {}
+            Ok(removed) => tracing::info!(removed, "removed expired uploads"),
+            Err(error) => tracing::warn!(%error, "could not remove expired uploads"),
+        }
+    }
 }
 
 async fn shutdown() {

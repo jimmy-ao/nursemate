@@ -37,7 +37,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     }
     let hash = hash_password(&password)?;
 
-    let pool = PgPool::connect(&config.database_url).await?;
+    let pool = PgPool::connect_with(config.database).await?;
     MIGRATOR.run(&pool).await?;
     let mut transaction = pool.begin().await?;
     sqlx::query(

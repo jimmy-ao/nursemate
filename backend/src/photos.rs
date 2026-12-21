@@ -38,6 +38,7 @@ pub trait PhotoStore: Send + Sync {
 pub struct S3PhotoStore {
     client: Client,
     bucket: String,
+    local: bool,
 }
 
 impl S3PhotoStore {
@@ -47,7 +48,9 @@ impl S3PhotoStore {
         let bucket = required("S3_BUCKET")?;
         let shared = aws_config::load_from_env().await;
         let mut builder = aws_sdk_s3::config::Builder::from(&shared);
-        if let Ok(endpoint) = env::var("S3_ENDPOINT") {
+        let endpoint = env::var("S3_ENDPOINT");
+        let local = endpoint.is_ok();
+        if let Ok(endpoint) = endpoint {
             config.require_development("S3_ENDPOINT")?;
             let credentials = Credentials::new(
                 required("STORAGE_ACCESS_KEY")?,
@@ -64,7 +67,13 @@ impl S3PhotoStore {
         Ok(Self {
             client: Client::from_conf(builder.build()),
             bucket,
+            local,
         })
+    }
+
+    /// Whether this is the local stand-in from `compose.yaml`.
+    pub fn is_local(&self) -> bool {
+        self.local
     }
 
     /// Creates the bucket if it is missing. Local development only: in AWS the

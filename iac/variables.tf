@@ -1,9 +1,48 @@
 variable "environment" {
-  description = "Deployment environment, used in names and tags."
+  description = "Deployment environment, used in names and tags. Each environment has its own AWS account."
   type        = string
 
   validation {
     condition     = contains(["dev", "prod"], var.environment)
     error_message = "environment must be dev or prod."
   }
+}
+
+variable "domain_name" {
+  description = "Domain of the website, for example nursemate.example. Its Route 53 hosted zone must already exist in this account. The API is served at api.<domain_name>."
+  type        = string
+}
+
+variable "alert_email" {
+  description = "Where alarms and budget alerts are sent. AWS asks this address to confirm the subscription."
+  type        = string
+}
+
+variable "monthly_budget_usd" {
+  description = "Monthly cost budget. An email is sent at 80% forecast and 100% actual."
+  type        = number
+  default     = 150
+}
+
+variable "api_image_tag" {
+  description = "Tag of the API image in ECR to run. Tags are immutable, so each release has its own."
+  type        = string
+}
+
+variable "api_desired_count" {
+  description = "API tasks to run. At least 2 spreads them across two Availability Zones."
+  type        = number
+  default     = 2
+}
+
+variable "db_instance_class" {
+  description = "RDS instance size (Graviton)."
+  type        = string
+  default     = "db.t4g.small"
+}
+
+variable "github_repository" {
+  description = "GitHub repository (owner/name) whose main branch may deploy the website and push API images, through OIDC."
+  type        = string
+  default     = "jimmy-ao/nursemate"
 }

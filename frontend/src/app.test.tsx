@@ -28,6 +28,16 @@ describe('App', () => {
     ).toBeVisible()
   })
 
+  it('explains how prescription photos are handled', () => {
+    open('/en/privacy')
+    expect(
+      screen.getByRole('heading', { name: 'Camera and photos' }),
+    ).toBeVisible()
+    expect(
+      screen.getByText(/never saves it to your photo library/),
+    ).toBeVisible()
+  })
+
   it('keeps the page when the language changes', async () => {
     open('/fr/privacy')
     await userEvent.click(screen.getByRole('link', { name: 'English' }))
