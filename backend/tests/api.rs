@@ -1266,3 +1266,82 @@ async fn expired_uploads_are_removed(pool: PgPool) {
         vec![done["id"].as_str().unwrap().parse::<Uuid>().unwrap()]
     );
 }
+
+#[sqlx::test]
+async fn nurses_can_delete_their_account(pool: PgPool) {
+    let practice = Practice::new(&pool).await;
+    let me = practice.me(&practice.token).await;
+
+    // The only nurse of a practice with patients can't leave it without care.
+    let (status, body) = practice.send(Method::DELETE, "/v1/me", None).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{body}");
+    assert_eq!(body["code"], "only_nurse_of_practice");
+
+    let sacha = practice.colleague(&pool).await;
+    let (_, cares) = practice.treatment().await;
+    let batch = json!({ "cares": [care(&me, "2027-01-04T07:00:00Z", "2027-01-04T07:15:00Z")] });
+    let (status, _) = practice.send(Method::POST, &cares, Some(batch)).await;
+    assert_eq!(status, StatusCode::CREATED);
+    let (status, body) = practice.send(Method::DELETE, "/v1/me", None).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{body}");
+    assert_eq!(body["code"], "planned_cares_remain");
+
+    sqlx::query("UPDATE cares SET status = 'cancelled'")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let (status, _) = practice
+        .note(json!({ "done": "Visite de démonstration.", "priority": "normal" }))
+        .await;
+    assert_eq!(status, StatusCode::CREATED);
+
+    let (status, _) = practice.send(Method::DELETE, "/v1/me", None).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+
+    // Signed out everywhere, and the account can't sign in again.
+    let (status, _) = practice.send(Method::GET, "/v1/me", None).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    let (status, _) = attempt(&practice.service, "Camille", PASSWORD).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+
+    // The care record stays, written by a former nurse with no personal data.
+    let (_, notes) = send(
+        &practice.service,
+        Method::GET,
+        &format!("{}/handovers", practice.patient),
+        Some(&sacha),
+        None,
+    )
+    .await;
+    assert_eq!(notes[0]["author_first_name"], "Former");
+    let (_, team) = send(
+        &practice.service,
+        Method::GET,
+        "/v1/nurses",
+        Some(&sacha),
+        None,
+    )
+    .await;
+    assert!(
+        team.as_array()
+            .unwrap()
+            .iter()
+            .all(|nurse| nurse["id"] != me.as_str())
+    );
+    let (first_name, email, phone): (String, String, Option<String>) =
+        sqlx::query_as("SELECT first_name, email, phone_number FROM nurses WHERE id = $1::uuid")
+            .bind(&me)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(first_name, "Former");
+    assert!(email.ends_with("@deleted.invalid"));
+    assert_eq!(phone, None);
+    let deletions: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM audit_log WHERE action = 'delete' AND entity_type = 'nurse'",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(deletions, 1);
+}

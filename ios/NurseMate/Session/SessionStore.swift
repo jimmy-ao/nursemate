@@ -33,6 +33,12 @@ final class SessionStore {
         try? await api.signOut(token: token)
     }
 
+    /// Deletes the account on the server, then forgets the session here.
+    func deleteAccount() async throws {
+        try await call { try await $0.deleteAccount(token: $1) }
+        clear()
+    }
+
     /// Makes a call with the session's token, and signs out if it has ended.
     func call<Value: Sendable>(
         _ request: (APIClient, String) async throws -> Value

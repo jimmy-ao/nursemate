@@ -1,4 +1,4 @@
-use axum::{Json, extract::State};
+use axum::{Json, extract::State, http::StatusCode};
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use utoipa::ToSchema;
@@ -148,6 +148,83 @@ pub async fn update_me(
     .await?;
     transaction.commit().await?;
     Ok(Json(updated))
+}
+
+/// Delete the signed-in nurse's account.
+///
+/// Refused while the nurse still has planned cares, or is the only nurse of a
+/// practice that has patients, so no patient is left without care. The care
+/// record stays complete: entries the nurse wrote keep their id, shown as a
+/// former nurse, but their name, contact details and sign-in are erased and
+/// they leave every practice.
+#[utoipa::path(delete, path = "/v1/me", tag = "nurses", security(("session" = [])),
+    responses(
+        (status = 204, description = "The account is deleted and signed out."),
+        (status = 401, body = ErrorBody),
+        (status = 409, body = ErrorBody,
+            description = "Code `planned_cares_remain` or `only_nurse_of_practice`."),
+    ))]
+pub async fn delete_me(
+    State(state): State<AppState>,
+    nurse: CurrentNurse,
+) -> Result<StatusCode, ApiError> {
+    let mut transaction = state.pool.begin().await?;
+    let (planned_cares, sole_nurse): (bool, bool) = sqlx::query_as(
+        "SELECT EXISTS (SELECT 1 FROM cares
+                        WHERE nurse_id = $1 AND status = 'planned' AND ends_at > now()),
+                EXISTS (SELECT 1 FROM group_members m
+                        WHERE m.nurse_id = $1
+                          AND NOT EXISTS (SELECT 1 FROM group_members other
+                                          WHERE other.group_id = m.group_id
+                                            AND other.nurse_id <> $1)
+                          AND EXISTS (SELECT 1 FROM patients p
+                                      WHERE p.group_id = m.group_id AND p.archived_at IS NULL))
+         FROM nurses WHERE id = $1 FOR UPDATE",
+    )
+    .bind(nurse.id)
+    .fetch_one(&mut *transaction)
+    .await?;
+    if planned_cares {
+        return Err(ApiError::Refused {
+            code: "planned_cares_remain",
+            message: "Give your planned cares to another nurse, or cancel them, first.",
+        });
+    }
+    if sole_nurse {
+        return Err(ApiError::Refused {
+            code: "only_nurse_of_practice",
+            message: "You are the only nurse of a practice with patients. Add a nurse or archive the patients first.",
+        });
+    }
+    sqlx::query(
+        "UPDATE nurses SET first_name = 'Former', last_name = 'nurse',
+                email = 'deleted-' || id || '@deleted.invalid', phone_number = NULL,
+                street = NULL, postal_code = NULL, city = NULL, country = NULL,
+                deleted_at = now(), updated_at = now(), updated_by = $1
+         WHERE id = $1",
+    )
+    .bind(nurse.id)
+    .execute(&mut *transaction)
+    .await?;
+    for statement in [
+        "DELETE FROM demo_credentials WHERE nurse_id = $1",
+        "DELETE FROM sessions WHERE nurse_id = $1",
+        "DELETE FROM group_members WHERE nurse_id = $1",
+    ] {
+        sqlx::query(statement)
+            .bind(nurse.id)
+            .execute(&mut *transaction)
+            .await?;
+    }
+    audit::record(
+        &mut transaction,
+        &nurse,
+        Action::Delete,
+        Target::Nurse(nurse.id),
+    )
+    .await?;
+    transaction.commit().await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 /// The signed-in nurse and everyone who shares a group with them.

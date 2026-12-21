@@ -13,6 +13,12 @@ struct ProfileView: View {
                         Text(nurse.fullName).font(.title2.bold())
                     }
                     NurseDetails(nurse: nurse)
+                    Section {
+                        NavigationLink("Delete account") {
+                            DeleteAccountView()
+                        }
+                        .foregroundStyle(.red)
+                    }
                 }
             }
             .navigationTitle("Profile")

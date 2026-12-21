@@ -50,6 +50,27 @@ final class SessionStoreTests: XCTestCase {
         XCTAssertFalse(store.isSignedIn)
     }
 
+    func testDeletingTheAccountSignsOut() async throws {
+        let tokens = MemoryTokenStore("abc")
+        let transport = StubTransport(204)
+        let store = try makeStore(transport, tokens)
+        try await store.deleteAccount()
+        let request = await transport.requests.last
+        XCTAssertEqual(request?.httpMethod, "DELETE")
+        XCTAssertEqual(request?.url?.path(), "/v1/me")
+        XCTAssertFalse(store.isSignedIn)
+        XCTAssertNil(tokens.token)
+    }
+
+    func testARefusedDeletionKeepsTheSessionAndSaysWhy() async throws {
+        let tokens = MemoryTokenStore("abc")
+        let body = #"{"code":"planned_cares_remain","message":""}"#
+        let store = try makeStore(StubTransport(409, body), tokens)
+        await assertThrows(.plannedCaresRemain) { try await store.deleteAccount() }
+        XCTAssertTrue(store.isSignedIn)
+        XCTAssertEqual(tokens.token, "abc")
+    }
+
     func testAnEndedSessionSignsOut() async throws {
         let tokens = MemoryTokenStore("old")
         let store = try makeStore(StubTransport(401, #"{"code":"unauthorized","message":""}"#), tokens)
