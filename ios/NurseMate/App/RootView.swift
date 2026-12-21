@@ -12,6 +12,9 @@ struct RootView: View {
                 Tab("Patients", systemImage: "person.text.rectangle") {
                     PatientsView()
                 }
+                Tab("Handover", systemImage: "text.bubble") {
+                    HandoverInboxView()
+                }
                 Tab("Team", systemImage: "person.2") {
                     TeamView()
                 }

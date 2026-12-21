@@ -1,6 +1,6 @@
 # NurseMate features and data model
 
-Status: agreed scope (2026-12-20). Built so far: demo sign-in, viewing nurses and groups, patients with their health information, treatments, scheduling cares, the personal and group calendars, and the audit log. Open questions are listed at the end.
+Status: agreed scope (2026-12-20). Built so far: demo sign-in, viewing nurses and groups, patients with their health information, treatments, scheduling cares, the personal and group calendars, handover notes, and the audit log. Open questions are listed at the end.
 
 NurseMate is for **self-employed (independent) nurses who give care at patients' homes**, working alone or as a group of nurses sharing patients.
 
@@ -87,9 +87,12 @@ Photo handling: the iOS app takes the photo with the camera (or picks one) and u
 | `done` | text | what was done (care given, observations, vitals) |
 | `to_watch` | text, optional | what the next nurse should check or do |
 | `priority` | enum | normal, important |
-| `read_by` | list of {`nurse_id`, `read_at`} | shows who has read it |
+| `corrects_id` | reference, nullable | the earlier note this one corrects; a note is corrected at most once (correct the correction after that) |
+| `read_by` | list of {`nurse_id`, `read_at`} | shows who has read it; the author counts as a reader |
 
-Handover notes are visible to all nurses of the practice who care for the patient, shown newest first on the patient and on the next care. Notes are not edited after the fact: corrections are added as a new note, so the record stays reliable.
+Handover notes are visible to all nurses of the practice who care for the patient, shown newest first on the patient and on the next care. Notes are not edited after the fact: corrections are added as a new note, so the record stays reliable. The database refuses any change or deletion of a note or of a read, and checks that a note's care and corrected note belong to the same patient.
+
+Built so far: the patient's notes (with a swipe to correct one) and a Handover tab listing the unread notes of the last 30 days across the practice's current patients. Not yet built: showing notes on the next care, and linking a note to a care from the app (the API already accepts `care_id`).
 
 ### Nurse
 

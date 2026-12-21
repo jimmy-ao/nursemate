@@ -1,5 +1,6 @@
 pub mod cares;
 pub mod groups;
+pub mod handovers;
 pub mod health;
 pub mod health_records;
 pub mod nurses;
@@ -43,6 +44,12 @@ pub fn router() -> Router<AppState> {
         )
         .route("/v1/treatments/{id}/cares", post(cares::schedule))
         .route("/v1/cares", get(cares::calendar))
+        .route(
+            "/v1/patients/{id}/handovers",
+            get(handovers::list).post(handovers::create),
+        )
+        .route("/v1/handovers/unread", get(handovers::unread))
+        .route("/v1/handovers/{id}/read", post(handovers::mark_read))
         .route("/v1/cares/{id}", put(cares::update))
         .route("/v1/patients/{id}/health", get(health_records::show))
         .route(

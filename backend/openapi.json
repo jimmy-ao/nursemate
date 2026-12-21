@@ -268,6 +268,98 @@
         ]
       }
     },
+    "/v1/handovers/unread": {
+      "get": {
+        "tags": [
+          "handovers"
+        ],
+        "summary": "Notes of the signed-in nurse's groups that they have not read yet, newest first.",
+        "operationId": "unread",
+        "responses": {
+          "200": {
+            "description": "At most 100, from the last 30 days",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HandoverNote"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/handovers/{id}/read": {
+      "post": {
+        "tags": [
+          "handovers"
+        ],
+        "summary": "Mark a note as read by the signed-in nurse. Reading it again changes nothing.",
+        "operationId": "mark_read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoverNote"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/v1/me": {
       "get": {
         "tags": [
@@ -753,6 +845,153 @@
             }
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/v1/patients/{id}/handovers": {
+      "get": {
+        "tags": [
+          "handovers"
+        ],
+        "summary": "A patient's handover notes, newest first.",
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HandoverNote"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "handovers"
+        ],
+        "summary": "Leave a note on a patient. It counts as read by its author.",
+        "operationId": "create",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewHandoverNote"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoverNote"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The note was already corrected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
             "content": {
               "application/json": {
                 "schema": {
@@ -2013,6 +2252,101 @@
           }
         }
       },
+      "HandoverNote": {
+        "type": "object",
+        "required": [
+          "id",
+          "patient_id",
+          "patient_first_name",
+          "patient_last_name",
+          "author_nurse_id",
+          "author_first_name",
+          "author_last_name",
+          "written_at",
+          "done",
+          "priority",
+          "read",
+          "read_by"
+        ],
+        "properties": {
+          "author_first_name": {
+            "type": "string"
+          },
+          "author_last_name": {
+            "type": "string"
+          },
+          "author_nurse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "care_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The care the note reports on, if any."
+          },
+          "corrected_by_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The later note that corrects this one."
+          },
+          "corrects_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The earlier note this one corrects."
+          },
+          "done": {
+            "type": "string",
+            "description": "What was done: care given, observations, vitals."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_first_name": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_last_name": {
+            "type": "string"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "read": {
+            "type": "boolean",
+            "description": "Whether the signed-in nurse has read it."
+          },
+          "read_by": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reader"
+            }
+          },
+          "to_watch": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the next nurse should check or do."
+          },
+          "written_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "HealthDetails": {
         "oneOf": [
           {
@@ -2236,6 +2570,43 @@
         },
         "additionalProperties": false
       },
+      "NewHandoverNote": {
+        "type": "object",
+        "required": [
+          "done"
+        ],
+        "properties": {
+          "care_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "A care of this patient."
+          },
+          "corrects_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "To correct a note: notes are never edited, so the correction is a new\nnote. A note can be corrected once; correct the correction after that."
+          },
+          "done": {
+            "type": "string"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "to_watch": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "NewPatient": {
         "allOf": [
           {
@@ -2436,6 +2807,30 @@
             }
           }
         ]
+      },
+      "Priority": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "important"
+        ]
+      },
+      "Reader": {
+        "type": "object",
+        "required": [
+          "nurse_id",
+          "read_at"
+        ],
+        "properties": {
+          "nurse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "read_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "Recurrence": {
         "type": "object",

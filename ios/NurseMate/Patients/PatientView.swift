@@ -48,6 +48,11 @@ struct PatientView: View {
                 } label: {
                     Label("Treatments and cares", systemImage: "cross.case")
                 }
+                NavigationLink {
+                    HandoversView(patientID: patient.id)
+                } label: {
+                    Label("Handover notes", systemImage: "text.bubble")
+                }
             } footer: {
                 Text("Each time you open a patient’s record, it is logged.")
             }
