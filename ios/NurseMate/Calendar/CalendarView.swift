@@ -30,6 +30,7 @@ struct CalendarView: View {
     @State private var filter = CareFilter()
     /// The patients of the week loaded last, for the filter menu.
     @State private var patients: [Care.Patient] = []
+    @State private var cities: [String] = []
 
     var body: some View {
         NavigationStack {
@@ -95,6 +96,7 @@ struct CalendarView: View {
         }
         nurses = week.nurses
         patients = CareFilter.patients(in: week.cares)
+        cities = CareFilter.cities(in: week.cares)
         return week
     }
 
@@ -137,6 +139,11 @@ struct CalendarView: View {
                 ForEach(patients, id: \.id) { Text($0.fullName).tag(Optional($0.id)) }
             }
             .pickerStyle(.menu)
+            Picker("Town", selection: $filter.city) {
+                Text("All towns").tag(String?.none)
+                ForEach(cities, id: \.self) { Text($0).tag(Optional($0)) }
+            }
+            .pickerStyle(.menu)
             if filter.isActive {
                 Button("Show all", systemImage: "xmark.circle") { filter = CareFilter() }
             }
@@ -153,7 +160,7 @@ struct CalendarView: View {
     private var filterSummary: String {
         let nurse = filter.nurseID.flatMap { id in nurses.first { $0.id == id }?.fullName }
         let patient = filter.patientID.flatMap { id in patients.first { $0.id == id }?.fullName }
-        return [nurse, patient].compactMap(\.self).joined(separator: " · ")
+        return [nurse, patient, filter.city].compactMap(\.self).joined(separator: " · ")
     }
 
     private func dayTitle(_ day: Date) -> some View {

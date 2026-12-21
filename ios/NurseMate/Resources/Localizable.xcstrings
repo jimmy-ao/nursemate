@@ -281,6 +281,16 @@
         }
       }
     },
+    "All towns": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les communes"
+          }
+        }
+      }
+    },
     "Allergies": {
       "localizations": {
         "fr": {
@@ -2097,6 +2107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trop de tentatives. Réessayez dans quelques minutes."
+          }
+        }
+      }
+    },
+    "Town": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commune"
           }
         }
       }
