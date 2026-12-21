@@ -25,6 +25,11 @@ struct APIClient: Sendable {
         _ = try await send("DELETE", "v1/session", token: token)
     }
 
+    /// Deletes the signed-in nurse's account, which also ends every session.
+    func deleteAccount(token: String) async throws {
+        _ = try await send("DELETE", "v1/me", token: token)
+    }
+
     func me(token: String) async throws -> Nurse {
         try decode(await send("GET", "v1/me", token: token))
     }

@@ -25,6 +25,13 @@ pub enum ApiError {
     NotFound,
     #[error("Someone else changed this since you opened it. Reload and try again.")]
     Conflict,
+    /// The request is valid, but the current state refuses it; clients tell
+    /// these apart by code.
+    #[error("{message}")]
+    Refused {
+        code: &'static str,
+        message: &'static str,
+    },
     #[error("Something went wrong. Try again.")]
     Database(#[from] sqlx::Error),
     #[error("Something went wrong. Try again.")]
@@ -51,6 +58,7 @@ impl ApiError {
             Self::TooManyAttempts => (StatusCode::TOO_MANY_REQUESTS, "too_many_attempts"),
             Self::NotFound => (StatusCode::NOT_FOUND, "not_found"),
             Self::Conflict => (StatusCode::CONFLICT, "conflict"),
+            Self::Refused { code, .. } => (StatusCode::CONFLICT, code),
             Self::Database(_) | Self::Internal(_) => {
                 (StatusCode::INTERNAL_SERVER_ERROR, "internal_error")
             }

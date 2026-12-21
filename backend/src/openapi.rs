@@ -20,6 +20,7 @@ use crate::routes::{
         session::sign_out,
         nurses::me,
         nurses::update_me,
+        nurses::delete_me,
         nurses::list,
         nurses::show,
         groups::list,

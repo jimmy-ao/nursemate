@@ -393,6 +393,43 @@
           }
         ]
       },
+      "delete": {
+        "tags": [
+          "nurses"
+        ],
+        "summary": "Delete the signed-in nurse's account.",
+        "description": "Refused while the nurse still has planned cares, or is the only nurse of a\npractice that has patients, so no patient is left without care. The care\nrecord stays complete: entries the nurse wrote keep their id, shown as a\nformer nurse, but their name, contact details and sign-in are erased and\nthey leave every practice.",
+        "operationId": "delete_me",
+        "responses": {
+          "204": {
+            "description": "The account is deleted and signed out."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Code `planned_cares_remain` or `only_nurse_of_practice`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
       "patch": {
         "tags": [
           "nurses"

@@ -71,7 +71,7 @@ export const content: Record<Language, SiteContent> = {
           },
           {
             title: 'Vos droits',
-            body: 'Vous pourrez accéder à vos données, les corriger et demander leur suppression, ainsi que celle de votre compte. Les modalités et le contact seront publiés ici avant la sortie de l’application.',
+            body: 'Vous pouvez supprimer votre compte dans l’application, depuis Profil. Votre nom, vos coordonnées et votre identifiant sont alors effacés ; les soins que vous avez donnés restent dans le dossier des patients, comme l’exige le dossier de soins. Vous pourrez aussi accéder à vos données et les corriger : les modalités et le contact seront publiés ici avant la sortie de l’application.',
           },
           {
             title: 'Publicité et suivi',
@@ -139,7 +139,7 @@ export const content: Record<Language, SiteContent> = {
           },
           {
             title: 'Your rights',
-            body: 'You will be able to see your data, correct it, and ask for it and your account to be deleted. How to do so, and who to contact, will be published here before the app is released.',
+            body: 'You can delete your account in the app, from Profile. Your name, contact details and sign-in are then erased; the care you gave stays in the patients’ records, as the care record requires. You will also be able to see and correct your data: how to do so, and who to contact, will be published here before the app is released.',
           },
           {
             title: 'Advertising and tracking',

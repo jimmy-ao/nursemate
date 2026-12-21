@@ -20,6 +20,7 @@
 		416ABBAA9C939D272368FA22 /* HandoverNoteRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = E832FFCC84610310548A16DA /* HandoverNoteRow.swift */; };
 		47DB072DC19EF3056D086B9E /* CalendarDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F64EE1AD627CCE44624DAC8F /* CalendarDate.swift */; };
 		49A438317F697D64FEB65D0E /* APIClient+Handovers.swift in Sources */ = {isa = PBXBuildFile; fileRef = B53D0804CEF054C0C85A0628 /* APIClient+Handovers.swift */; };
+		4D31A221D099FE9856103E99 /* DeleteAccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AA4D9F3FBCDB84DBE728CDE /* DeleteAccountView.swift */; };
 		50D297E7E091E58C7CA692F0 /* PatientView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7B5586394667E8F9E23C59B /* PatientView.swift */; };
 		51F8A3848E7CCAD6471A1168 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E8E53D30219076E2EE679C8 /* SessionStore.swift */; };
 		52B3587DBE4FE8C735C220F8 /* CareTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD91D8E159D7B62942C455E6 /* CareTests.swift */; };
@@ -91,6 +92,7 @@
 		1B823CBE8D015404C35FA772 /* NurseMateTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NurseMateTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		263003BFFD31DC46A9471643 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		29B62C840E2448AAFAC2FA14 /* CareRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareRow.swift; sourceTree = "<group>"; };
+		2AA4D9F3FBCDB84DBE728CDE /* DeleteAccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteAccountView.swift; sourceTree = "<group>"; };
 		2BC61544CF2C0BAA8345BEA3 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		30060BAF32E8C22FC50083A6 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		364BE8356F8C9129AD0240A9 /* Prescription.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Prescription.swift; sourceTree = "<group>"; };
@@ -284,6 +286,7 @@
 		E45BE6045CA974029BC78866 /* Profile */ = {
 			isa = PBXGroup;
 			children = (
+				2AA4D9F3FBCDB84DBE728CDE /* DeleteAccountView.swift */,
 				166C2CED1BB0663C1C0DA44C /* ProfileView.swift */,
 			);
 			path = Profile;
@@ -458,6 +461,7 @@
 				97D561265939C4FAB565F2D9 /* CareContactsSections.swift in Sources */,
 				2A269814C6FFE7266B00E954 /* CareForm.swift in Sources */,
 				92BF53109FD4B6B5D5BC02BE /* CareRow.swift in Sources */,
+				4D31A221D099FE9856103E99 /* DeleteAccountView.swift in Sources */,
 				C8E457565EDA96F85A72C398 /* EditSheet.swift in Sources */,
 				5A5285D11CF95393EBF7C64B /* HandoverForm.swift in Sources */,
 				DF3E1FE2450E2968577F2DE9 /* HandoverInboxView.swift in Sources */,

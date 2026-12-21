@@ -231,6 +231,16 @@
         }
       }
     },
+    "Before you delete it, give your planned cares to another nurse. If you are the only nurse of a practice, add a nurse or archive its patients.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant de le supprimer, confiez vos soins planifiés à un autre infirmier. Si vous êtes le seul infirmier d’un cabinet, ajoutez un infirmier ou archivez ses patients."
+          }
+        }
+      }
+    },
     "Birth date": {
       "localizations": {
         "fr": {
@@ -447,6 +457,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dates"
+          }
+        }
+      }
+    },
+    "Delete account": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le compte"
+          }
+        }
+      }
+    },
+    "Delete my account": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer mon compte"
+          }
+        }
+      }
+    },
+    "Delete your account? This can’t be undone.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer votre compte ? Cette action est définitive."
           }
         }
       }
@@ -1541,6 +1581,16 @@
         }
       }
     },
+    "The care you gave stays in your patients’ records, marked as given by a former nurse, as the care record must stay complete.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les soins que vous avez donnés restent dans le dossier de vos patients, indiqués comme donnés par un ancien infirmier, car le dossier de soins doit rester complet."
+          }
+        }
+      }
+    },
     "The earlier note is kept and marked as corrected.": {
       "localizations": {
         "fr": {
@@ -1781,6 +1831,16 @@
         }
       }
     },
+    "What happens": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui se passe"
+          }
+        }
+      }
+    },
     "What to watch (optional)": {
       "localizations": {
         "fr": {
@@ -1821,12 +1881,52 @@
         }
       }
     },
+    "You are the only nurse of a practice that has patients. Add a nurse or archive its patients first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous êtes le seul infirmier d’un cabinet qui a des patients. Ajoutez d’abord un infirmier ou archivez ses patients."
+          }
+        }
+      }
+    },
     "You can photograph its pages next. Demo version: do not enter any real patient data.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Vous pourrez ensuite photographier ses pages. Version de démonstration : ne saisissez aucune donnée réelle de patient."
+          }
+        }
+      }
+    },
+    "You leave every practice and are signed out on all devices.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous quittez tous vos cabinets et êtes déconnecté sur tous vos appareils."
+          }
+        }
+      }
+    },
+    "You still have planned cares. Give them to another nurse, or cancel them, first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous avez encore des soins planifiés. Confiez-les d’abord à un autre infirmier, ou annulez-les."
+          }
+        }
+      }
+    },
+    "Your name, contact details and sign-in are erased.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre nom, vos coordonnées et votre identifiant de connexion sont effacés."
           }
         }
       }
