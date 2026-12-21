@@ -241,12 +241,42 @@
         }
       }
     },
+    "All cares": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les soins"
+          }
+        }
+      }
+    },
     "All day": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Toute la journée"
+          }
+        }
+      }
+    },
+    "All nurses": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les infirmiers"
+          }
+        }
+      }
+    },
+    "All patients": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les patients"
           }
         }
       }
@@ -777,6 +807,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tous les jours à %@"
+          }
+        }
+      }
+    },
+    "Filter": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtrer"
           }
         }
       }
@@ -1331,6 +1371,16 @@
         }
       }
     },
+    "Patient": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patient"
+          }
+        }
+      }
+    },
     "Patients": {
       "localizations": {
         "fr": {
@@ -1697,6 +1747,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gravité"
+          }
+        }
+      }
+    },
+    "Show all": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout afficher"
           }
         }
       }

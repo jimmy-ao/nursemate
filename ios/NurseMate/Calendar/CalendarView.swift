@@ -27,6 +27,9 @@ struct CalendarView: View {
     @State private var changes = 0
     @State private var editing: Care?
     @State private var nurses: [Nurse] = []
+    @State private var filter = CareFilter()
+    /// The patients of the week loaded last, for the filter menu.
+    @State private var patients: [Care.Patient] = []
 
     var body: some View {
         NavigationStack {
@@ -37,6 +40,11 @@ struct CalendarView: View {
             }
             .navigationTitle(scope == .mine ? "My cares" : "Group calendar")
             .safeAreaInset(edge: .top) { header }
+            .toolbar {
+                if scope == .group {
+                    filterMenu
+                }
+            }
             .sheet(item: $editing) {
                 changes += 1
             } content: { care in
@@ -63,6 +71,13 @@ struct CalendarView: View {
             if weekStart != Self.startOfWeek(.now) {
                 Button("This week") { weekStart = Self.startOfWeek(.now) }.font(.footnote)
             }
+            if scope == .group, filter.isActive {
+                HStack {
+                    Text(filterSummary).font(.footnote).foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Show all") { filter = CareFilter() }.font(.footnote)
+                }
+            }
         }
         .padding(.horizontal)
         .padding(.bottom, 8)
@@ -79,12 +94,14 @@ struct CalendarView: View {
             return Week(cares: try await api.cares(from: from, until: end, nurse: nurse, token: token), nurses: nurses)
         }
         nurses = week.nurses
+        patients = CareFilter.patients(in: week.cares)
         return week
     }
 
     private func list(_ week: Week) -> some View {
         List {
-            ForEach(Care.days(of: week.cares, from: weekStart, count: 7), id: \.day) { day, cares in
+            let cares = scope == .group ? filter.apply(to: week.cares) : week.cares
+            ForEach(Care.days(of: cares, from: weekStart, count: 7), id: \.day) { day, cares in
                 Section {
                     if cares.isEmpty {
                         Text("No care").foregroundStyle(.secondary)
@@ -104,6 +121,37 @@ struct CalendarView: View {
                 }
             }
         }
+    }
+
+    private var filterMenu: some View {
+        Menu {
+            Picker("Nurse", selection: $filter.nurseID) {
+                Text("All nurses").tag(UUID?.none)
+                ForEach(nurses) { Text($0.fullName).tag(Optional($0.id)) }
+            }
+            .pickerStyle(.menu)
+            Picker("Patient", selection: $filter.patientID) {
+                Text("All patients").tag(UUID?.none)
+                ForEach(patients, id: \.id) { Text($0.fullName).tag(Optional($0.id)) }
+            }
+            .pickerStyle(.menu)
+            if filter.isActive {
+                Button("Show all", systemImage: "xmark.circle") { filter = CareFilter() }
+            }
+        } label: {
+            Label(
+                "Filter",
+                systemImage: filter.isActive
+                    ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle"
+            )
+        }
+        .accessibilityValue(filter.isActive ? Text(filterSummary) : Text("All cares"))
+    }
+
+    private var filterSummary: String {
+        let nurse = filter.nurseID.flatMap { id in nurses.first { $0.id == id }?.fullName }
+        let patient = filter.patientID.flatMap { id in patients.first { $0.id == id }?.fullName }
+        return [nurse, patient].compactMap(\.self).joined(separator: " · ")
     }
 
     private func dayTitle(_ day: Date) -> some View {
