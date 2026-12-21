@@ -75,6 +75,7 @@ struct HandoversView: View {
                 try await session.call { try await $0.markRead(note.id, token: $1) }
                 errorMessage = nil
                 changes += 1
+                await session.refreshUnreadHandovers()
             } catch {
                 errorMessage = (error as? APIError ?? .unexpected).localizedDescription
             }

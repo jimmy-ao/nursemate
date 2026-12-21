@@ -630,6 +630,40 @@
         ]
       }
     },
+    "/v1/handovers/unread/count": {
+      "get": {
+        "tags": [
+          "handovers"
+        ],
+        "summary": "The number of unread notes, without their content, so it can be checked\noften. It shows no patient data, so it is not written to the audit log.",
+        "operationId": "unread_count",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnreadCount"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/v1/handovers/{id}/read": {
       "post": {
         "tags": [
@@ -3970,6 +4004,20 @@
             }
           }
         ]
+      },
+      "UnreadCount": {
+        "type": "object",
+        "description": "How many notes `GET /v1/handovers/unread` would return, for a badge.",
+        "required": [
+          "count"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "At most 100."
+          }
+        }
       },
       "UpdateNurse": {
         "type": "object",

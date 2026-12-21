@@ -892,6 +892,11 @@ async fn handover_notes_reach_the_rest_of_the_practice(pool: PgPool) {
     .await;
     assert_eq!(unread.as_array().unwrap().len(), 1);
     assert_eq!(unread[0]["read"], false);
+    let count = "/v1/handovers/unread/count";
+    let (_, badge) = send(&practice.service, Method::GET, count, sacha, None).await;
+    assert_eq!(badge, json!({ "count": 1 }));
+    let (_, badge) = practice.send(Method::GET, count, None).await;
+    assert_eq!(badge, json!({ "count": 0 }), "the author has read it");
 
     let read = format!("/v1/handovers/{}/read", note["id"].as_str().unwrap());
     for _ in 0..2 {
@@ -909,6 +914,8 @@ async fn handover_notes_reach_the_rest_of_the_practice(pool: PgPool) {
     )
     .await;
     assert_eq!(unread, json!([]));
+    let (_, badge) = send(&practice.service, Method::GET, count, sacha, None).await;
+    assert_eq!(badge, json!({ "count": 0 }));
 
     let (_, notes) = practice
         .send(

@@ -96,7 +96,7 @@ Locally, `compose.yaml` runs SeaweedFS as a private S3 stand-in, and the API cre
 | `corrects_id` | reference, nullable | the earlier note this one corrects; a note is corrected at most once (correct the correction after that) |
 | `read_by` | list of {`nurse_id`, `read_at`} | shows who has read it; the author counts as a reader |
 
-Handover notes are visible to all nurses of the practice who care for the patient, shown newest first on the patient and on the next care. Notes are not edited after the fact: corrections are added as a new note, so the record stays reliable. The database refuses any change or deletion of a note or of a read, and checks that a note's care and corrected note belong to the same patient.
+Handover notes are visible to all nurses of the practice who care for the patient, shown newest first on the patient and on the next care. The Handover tab shows a badge with the number of unread notes of the last 30 days (`GET /v1/handovers/unread/count`, at most 100). The app checks it when it opens, every minute while it is open, and after a note is marked as read. The count carries no patient data, so checking it is not written to the audit log; opening the notes is. Notes are not edited after the fact: corrections are added as a new note, so the record stays reliable. The database refuses any change or deletion of a note or of a read, and checks that a note's care and corrected note belong to the same patient.
 
 Built so far: the patient's notes (with a swipe to correct one) and a Handover tab listing the unread notes of the last 30 days across the practice's current patients. Not yet built: showing notes on the next care, and linking a note to a care from the app (the API already accepts `care_id`).
 

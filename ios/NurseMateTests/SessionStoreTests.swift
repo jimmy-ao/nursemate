@@ -71,6 +71,24 @@ final class SessionStoreTests: XCTestCase {
         XCTAssertEqual(tokens.token, "abc")
     }
 
+    func testTheUnreadBadgeKeepsItsCountWhenOffline() async throws {
+        let store = try makeStore(StubTransport(200, #"{"count":3}"#), MemoryTokenStore("abc"))
+        await store.refreshUnreadHandovers()
+        XCTAssertEqual(store.unreadHandovers, 3)
+
+        let offline = try makeStore(StubTransport(failure: .notConnectedToInternet), MemoryTokenStore("abc"))
+        await offline.refreshUnreadHandovers()
+        XCTAssertEqual(offline.unreadHandovers, 0)
+        XCTAssertTrue(offline.isSignedIn)
+    }
+
+    func testSigningOutClearsTheUnreadBadge() async throws {
+        let store = try makeStore(StubTransport(200, #"{"count":2}"#), MemoryTokenStore("abc"))
+        await store.refreshUnreadHandovers()
+        await store.signOut()
+        XCTAssertEqual(store.unreadHandovers, 0)
+    }
+
     func testAnEndedSessionSignsOut() async throws {
         let tokens = MemoryTokenStore("old")
         let store = try makeStore(StubTransport(401, #"{"code":"unauthorized","message":""}"#), tokens)
