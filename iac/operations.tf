@@ -14,28 +14,28 @@ resource "aws_sns_topic_subscription" "alerts" {
 locals {
   alarms = {
     api-5xx = {
-      namespace  = "AWS/ApplicationELB"
-      metric     = "HTTPCode_Target_5XX_Count"
+      namespace  = "AWS/ApiGateway"
+      metric     = "5XXError"
       statistic  = "Sum"
       threshold  = 10
       comparison = "GreaterThanThreshold"
-      dimensions = { LoadBalancer = aws_lb.api.arn_suffix }
+      dimensions = { ApiName = aws_api_gateway_rest_api.api.name, Stage = aws_api_gateway_stage.api.stage_name }
     }
-    api-unhealthy = {
-      namespace  = "AWS/ApplicationELB"
-      metric     = "UnHealthyHostCount"
-      statistic  = "Maximum"
+    api-errors = {
+      namespace  = "AWS/Lambda"
+      metric     = "Errors"
+      statistic  = "Sum"
+      threshold  = 5
+      comparison = "GreaterThanThreshold"
+      dimensions = { FunctionName = aws_lambda_function.api.function_name }
+    }
+    api-throttles = {
+      namespace  = "AWS/Lambda"
+      metric     = "Throttles"
+      statistic  = "Sum"
       threshold  = 0
       comparison = "GreaterThanThreshold"
-      dimensions = { LoadBalancer = aws_lb.api.arn_suffix, TargetGroup = aws_lb_target_group.api.arn_suffix }
-    }
-    api-cpu = {
-      namespace  = "AWS/ECS"
-      metric     = "CPUUtilization"
-      statistic  = "Average"
-      threshold  = 85
-      comparison = "GreaterThanThreshold"
-      dimensions = { ClusterName = aws_ecs_cluster.main.name, ServiceName = aws_ecs_service.api.name }
+      dimensions = { FunctionName = aws_lambda_function.api.function_name }
     }
     database-cpu = {
       namespace  = "AWS/RDS"
@@ -43,15 +43,15 @@ locals {
       statistic  = "Average"
       threshold  = 80
       comparison = "GreaterThanThreshold"
-      dimensions = { DBInstanceIdentifier = aws_db_instance.main.identifier }
+      dimensions = { DBClusterIdentifier = aws_rds_cluster.main.cluster_identifier }
     }
-    database-storage = {
+    database-capacity = {
       namespace  = "AWS/RDS"
-      metric     = "FreeStorageSpace"
-      statistic  = "Minimum"
-      threshold  = 2 * 1024 * 1024 * 1024
-      comparison = "LessThanThreshold"
-      dimensions = { DBInstanceIdentifier = aws_db_instance.main.identifier }
+      metric     = "ACUUtilization"
+      statistic  = "Average"
+      threshold  = 90
+      comparison = "GreaterThanThreshold"
+      dimensions = { DBClusterIdentifier = aws_rds_cluster.main.cluster_identifier }
     }
   }
 }

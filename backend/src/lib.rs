@@ -3,6 +3,7 @@
 pub mod audit;
 pub mod auth;
 pub mod config;
+pub mod database;
 pub mod error;
 pub mod extract;
 pub mod openapi;
@@ -20,7 +21,9 @@ use tower_http::{limit::RequestBodyLimitLayer, timeout::TimeoutLayer};
 use crate::{auth::IdentityProvider, photos::PhotoStore};
 
 const MAX_BODY_BYTES: usize = 256 * 1024;
-const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
+/// Long enough for a paused Aurora database to resume (about 15 seconds),
+/// and shorter than API Gateway's 29-second limit.
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(25);
 
 /// Applied on start-up and by the tests.
 pub static MIGRATOR: sqlx::migrate::Migrator = sqlx::migrate!();

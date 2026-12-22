@@ -1,5 +1,6 @@
-# Two Availability Zones. Public subnets hold only the load balancer. The API
-# and the database run in private subnets with no route out of the VPC.
+# Two Availability Zones and private subnets only: the API function and the
+# database have no route out of the VPC, and nothing in it is reachable from
+# the internet. API Gateway, outside the VPC, invokes the function.
 
 data "aws_availability_zones" "available" {
   state = "available"
@@ -24,15 +25,6 @@ resource "aws_default_security_group" "default" {
   vpc_id = aws_vpc.main.id
 }
 
-resource "aws_subnet" "public" {
-  count             = 2
-  vpc_id            = aws_vpc.main.id
-  availability_zone = local.zones[count.index]
-  cidr_block        = cidrsubnet(aws_vpc.main.cidr_block, 8, count.index)
-
-  tags = { Name = "${local.name}-public-${local.zones[count.index]}" }
-}
-
 resource "aws_subnet" "app" {
   count             = 2
   vpc_id            = aws_vpc.main.id
@@ -49,29 +41,6 @@ resource "aws_subnet" "data" {
   cidr_block        = cidrsubnet(aws_vpc.main.cidr_block, 8, 20 + count.index)
 
   tags = { Name = "${local.name}-data-${local.zones[count.index]}" }
-}
-
-resource "aws_internet_gateway" "main" {
-  vpc_id = aws_vpc.main.id
-
-  tags = { Name = local.name }
-}
-
-resource "aws_route_table" "public" {
-  vpc_id = aws_vpc.main.id
-
-  route {
-    cidr_block = "0.0.0.0/0"
-    gateway_id = aws_internet_gateway.main.id
-  }
-
-  tags = { Name = "${local.name}-public" }
-}
-
-resource "aws_route_table_association" "public" {
-  count          = 2
-  subnet_id      = aws_subnet.public[count.index].id
-  route_table_id = aws_route_table.public.id
 }
 
 # No route out of the VPC: the API reaches AWS services through VPC
@@ -102,7 +71,7 @@ resource "aws_route_table_association" "data" {
   route_table_id = aws_route_table.data.id
 }
 
-# S3, for prescription photos and image layers.
+# S3, for prescription photos.
 resource "aws_vpc_endpoint" "s3" {
   vpc_id            = aws_vpc.main.id
   service_name      = "com.amazonaws.${data.aws_region.current.region}.s3"
@@ -127,9 +96,10 @@ resource "aws_vpc_security_group_ingress_rule" "endpoints_from_api" {
   to_port                      = 443
 }
 
-# What ECS needs to start the API (image, database secret, logs).
+# The database secret. Lambda itself pulls the image and writes the logs,
+# outside the VPC.
 resource "aws_vpc_endpoint" "interface" {
-  for_each = toset(["ecr.api", "ecr.dkr", "logs", "secretsmanager"])
+  for_each = toset(["secretsmanager"])
 
   vpc_id              = aws_vpc.main.id
   service_name        = "com.amazonaws.${data.aws_region.current.region}.${each.key}"

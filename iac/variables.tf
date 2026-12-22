@@ -9,7 +9,7 @@ variable "environment" {
 }
 
 variable "domain_name" {
-  description = "Domain of the website, for example nursemate.example. Its Route 53 hosted zone must already exist in this account. The API is served at api.<domain_name>."
+  description = "Domain of the website, for example nursemate.example. Terraform creates its Route 53 hosted zone in this account. The API is served at api.<domain_name>."
   type        = string
 }
 
@@ -25,24 +25,30 @@ variable "monthly_budget_usd" {
 }
 
 variable "api_image_tag" {
-  description = "Tag of the API image in ECR to run. Tags are immutable, so each release has its own."
+  description = "Tag of the API image in ECR that Lambda runs. Tags are immutable, so each release has its own."
   type        = string
-}
-
-variable "api_desired_count" {
-  description = "API tasks to run. At least 2 spreads them across two Availability Zones."
-  type        = number
-  default     = 2
-}
-
-variable "db_instance_class" {
-  description = "RDS instance size (Graviton)."
-  type        = string
-  default     = "db.t4g.small"
 }
 
 variable "github_repository" {
   description = "GitHub repository (owner/name) whose main branch may deploy the website and push API images, through OIDC."
   type        = string
   default     = "jimmy-ao/nursemate"
+}
+
+variable "parent_domain_name" {
+  description = "Parent domain whose Route 53 zone delegates domain_name, for example archnops.com. Null when domain_name is a registered domain of its own."
+  type        = string
+  default     = null
+}
+
+variable "parent_dns_profile" {
+  description = "AWS profile for the account holding the parent domain's zone, for local runs. Null in CI, where parent_dns_role_arn is used."
+  type        = string
+  default     = null
+}
+
+variable "parent_dns_role_arn" {
+  description = "Role in the parent domain's account that may change its Route 53 records, assumed in CI. Null for local runs."
+  type        = string
+  default     = null
 }

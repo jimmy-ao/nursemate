@@ -147,7 +147,7 @@ Relations: a patient has many treatments, prescriptions and handover notes; a tr
 - Health information, home addresses, prescription photos and handover notes are encrypted at rest (KMS) and in transit, and never logged, cached in analytics, sent to third parties or stored in iCloud.
 - Access is role-based and limited to nurses who need it; every read or change of patient data is written to an audit log.
 - The iOS app keeps only what it needs offline, in encrypted storage, and clears it on sign-out.
-- French rules apply (see the French health regulations principle in `CLAUDE.md`): HDS-certified hosting in the Paris region with all copies in the EEA, GDPR and CNIL guidance, medical secrecy, Pro Santé Connect for nurse sign-in, and INS for patient identity once integrated.
+- French rules apply (see the French health regulations principle in `CLAUDE.md`): HDS-certified hosting in the Ireland region (eu-west-1), backup copies in Stockholm (eu-north-1), all copies in the EEA, GDPR and CNIL guidance, medical secrecy, Pro Santé Connect for nurse sign-in, and INS for patient identity once integrated.
 
 ## Roles and assignment
 

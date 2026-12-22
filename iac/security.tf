@@ -117,10 +117,8 @@ resource "aws_guardduty_detector" "main" {
   finding_publishing_frequency = "FIFTEEN_MINUTES"
 }
 
-# Runtime monitoring of the Fargate tasks comes later: its agent is pulled
-# from a GuardDuty registry, which the task execution role would need to reach.
 resource "aws_guardduty_detector_feature" "main" {
-  for_each = toset(["S3_DATA_EVENTS", "RDS_LOGIN_EVENTS"])
+  for_each = toset(["S3_DATA_EVENTS", "RDS_LOGIN_EVENTS", "LAMBDA_NETWORK_LOGS"])
 
   detector_id = aws_guardduty_detector.main.id
   name        = each.key

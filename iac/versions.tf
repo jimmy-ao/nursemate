@@ -8,9 +8,10 @@ terraform {
     }
   }
 
-  # Bucket and key come from a local backend file: see README.md.
+  # The shared Archnops state bucket (Shared Services account, Stockholm).
+  # Bucket, key and profile come from backend.hcl, never committed: see README.md.
   backend "s3" {
-    region       = "eu-west-3"
+    region       = "eu-north-1"
     encrypt      = true
     use_lockfile = true
   }

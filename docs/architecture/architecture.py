@@ -9,12 +9,12 @@ Regenerate after any architecture change (requires Graphviz: `brew install graph
 Outputs architecture.png next to this file.
 """
 from diagrams import Cluster, Diagram, Edge
-from diagrams.aws.compute import ECR, Fargate
-from diagrams.aws.database import RDS
+from diagrams.aws.compute import ECR, Lambda
+from diagrams.aws.database import Aurora
 from diagrams.aws.management import Cloudtrail, Cloudwatch
 from diagrams.aws.network import Endpoint
 from diagrams.aws.storage import Backup
-from diagrams.aws.network import ALB, CloudFront, Route53
+from diagrams.aws.network import APIGateway, CloudFront, Route53
 from diagrams.aws.security import ACM, WAF, Cognito, Guardduty, KMS, SecretsManager
 from diagrams.aws.storage import S3
 from diagrams.generic.device import Mobile
@@ -39,10 +39,16 @@ with Diagram(
     terraform = Terraform("Terraform\n(creates every AWS resource)")
     github = Github("GitHub Actions\n(main branch)")
 
-    with Cluster("AWS eu-central-1 (Frankfurt), EEA"):
-        frankfurt = Backup("Backup copies\n(encrypted)")
+    with Cluster("Shared Services account, eu-north-1 (Stockholm)"):
+        state = S3("Shared Terraform state\n(one key per environment)")
 
-    with Cluster("AWS eu-west-3 (Paris), HDS v2 certified: all health data stays here, backups in EEA only"):
+    with Cluster("archnops account"):
+        parent_dns = Route53("Route 53\narchnops.com")
+
+    with Cluster("AWS eu-north-1 (Stockholm), EEA"):
+        backup_copies = Backup("Backup copies\n(encrypted)")
+
+    with Cluster("AWS eu-west-1 (Ireland), HDS v2 certified: all health data stays here, backups in EEA only"):
         dns = Route53("Route 53")
         cert = ACM("ACM\n(TLS certificates)")
 
@@ -54,39 +60,38 @@ with Diagram(
         rx = S3("S3 prescriptions\n(private, KMS, versioned)")
         auth = Cognito("Cognito (proposed)\nfederated with\nPro Santé Connect")
 
-        with Cluster("VPC"):
-            with Cluster("Public subnets"):
-                api_waf = WAF("AWS WAF\n(API)")
-                alb = ALB("Application\nLoad Balancer")
-            with Cluster("Private subnets (Multi-AZ)"):
-                api = Fargate("Rust API\n(Axum) on ECS Fargate\n(Graviton)")
-                db = RDS("RDS PostgreSQL\nMulti-AZ, encrypted, TLS")
-                endpoints = Endpoint("VPC endpoints\n(S3, ECR, logs,\nSecrets Manager)\nno internet route")
+        api_waf = WAF("AWS WAF\n(API)")
+        gateway = APIGateway("API Gateway\n(regional)")
+
+        with Cluster("VPC, private subnets only, no internet route"):
+            api = Lambda("Rust API (Axum)\non Lambda (Graviton)")
+            db = Aurora("Aurora PostgreSQL\nServerless v2, encrypted, TLS\n(pauses when idle in dev)")
+            endpoints = Endpoint("VPC endpoints\n(S3 gateway,\nSecrets Manager)")
 
         with Cluster("Security and operations"):
             secrets = SecretsManager("Secrets Manager")
-            kms = KMS("KMS\n(encrypts RDS, S3, secrets)")
+            kms = KMS("KMS\n(encrypts Aurora, S3, secrets)")
             ecr = ECR("ECR\n(container images)")
             logs = Cloudwatch("CloudWatch\nlogs, metrics, alarms")
             trail = Cloudtrail("CloudTrail")
             gd = Guardduty("GuardDuty")
             backup = Backup("AWS Backup\n(daily)")
-            state = S3("S3 Terraform state\n(private, KMS, versioned)")
 
     web_users >> Edge(label="HTTPS") >> dns
     nurses >> Edge(label="HTTPS") >> dns
+    parent_dns >> Edge(label="NS delegation", style="dotted") >> dns
     dns >> waf >> cdn
     cert - Edge(style="dotted") - cdn
     cdn >> Edge(label="static site") >> site
     # CloudFront must never carry health data, so the API has its own entry point.
-    dns >> Edge(label="API") >> api_waf >> alb
-    cert - Edge(style="dotted") - alb
+    dns >> Edge(label="API") >> api_waf >> gateway
+    cert - Edge(style="dotted") - gateway
     nurses >> Edge(label="sign in", style="dashed") >> auth
     auth >> Edge(label="OIDC", style="dashed") >> psc
-    alb >> api >> Edge(label="SQLx, TLS") >> db
+    gateway >> Edge(label="invokes") >> api >> Edge(label="SQLx, TLS") >> db
     api >> Edge(label="verify JWT", style="dashed") >> auth
     api >> Edge(style="dashed") >> secrets
-    ecr >> Edge(style="dashed") >> api
+    ecr >> Edge(label="image", style="dashed") >> api
     nurses >> Edge(label="prescription photo\n(pre-signed URL)", color="darkgreen") >> rx
     api >> Edge(label="issues pre-signed URLs,\nchecks uploads", style="dashed", color="darkgreen") >> rx
     terraform >> Edge(label="state, TLS", style="dashed") >> state
@@ -94,5 +99,5 @@ with Diagram(
     trail >> Edge(label="photo access\n(data events)", style="dotted") >> rx
     backup >> Edge(style="dotted") >> db
     backup >> Edge(style="dotted") >> rx
-    backup >> Edge(label="copy", style="dashed") >> frankfurt
+    backup >> Edge(label="copy", style="dashed") >> backup_copies
     github >> Edge(label="OIDC role:\nwebsite, images", style="dashed") >> site
